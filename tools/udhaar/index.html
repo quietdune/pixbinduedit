@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udhaar Ledger — PixBindu Edit</title>
+<meta name="description" content="An offline credit ledger for a small shop: who owes what, paid marks and a ready WhatsApp reminder. Data stays in your browser.">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  .sums { display: flex; gap: 10px; }
+  .sum { flex: 1; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+  .sum span { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .sum b { font-size: 1.3rem; }
+  .sum.get b { color: var(--warn); }
+  .sum.pay b { color: var(--ok); }
+
+  .cust {
+    width: 100%; text-align: left; font: inherit; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 13px 15px; margin-top: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cust:hover { border-color: var(--accent); }
+  .cust .who { flex: 1; min-width: 0; }
+  .cust .who b { display: block; font-size: 1rem; }
+  .cust .who span { display: block; font-size: .8rem; color: var(--muted); }
+  .cust .amt { text-align: right; font-weight: 700; white-space: nowrap; }
+  .cust .amt small { display: block; font-weight: 500; font-size: .72rem; color: var(--muted); }
+  .owe { color: var(--warn); }
+  .adv { color: var(--ok); }
+  .settled { color: var(--muted); }
+
+  .entry { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .entry:last-child { border-bottom: 0; }
+  .entry .e-main { flex: 1; min-width: 0; }
+  .entry .e-main b { font-weight: 600; }
+  .entry .e-main span { display: block; font-size: .78rem; color: var(--muted); }
+  .entry .e-amt { font-weight: 700; white-space: nowrap; }
+  .entry .e-amt.got { color: var(--ok); }
+  .entry .e-amt.gave { color: var(--warn); }
+  .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; }
+  .x:hover { color: var(--danger); background: var(--danger-soft); }
+
+  .empty { text-align: center; padding: 26px 10px; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 4px; }
+  .bigbal { font-size: 1.5rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="backlink" href="../../">← All tools</a>
+  <span class="spacer"></span>
+  <span class="pill">Saved in this browser</span>
+</header>
+
+<main class="wrap narrow">
+  <section class="hero">
+    <h1>Udhaar Ledger</h1>
+    <p>Your shop's credit book: who owes you, what they paid, and a one-tap WhatsApp reminder. Everything is saved on this device — no login, no server.</p>
+  </section>
+
+  <!-- list view -->
+  <div id="listView">
+    <section class="card">
+      <div class="sums">
+        <div class="sum get"><span>To collect</span><b id="sumGet">₹0</b></div>
+        <div class="sum pay"><span>To pay back</span><b id="sumPay">₹0</b></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input id="search" type="text" placeholder="Search by name or phone" class="grow" aria-label="Search customers">
+        <button id="addCustomer" class="btn primary" type="button">+ Add customer</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="exportJson" class="btn sm" type="button">Backup (.json)</button>
+        <button id="exportCsv" class="btn sm" type="button">Export (.csv)</button>
+        <button id="importBtn" class="btn sm" type="button">Restore</button>
+        <input id="importFile" type="file" accept="application/json,.json" class="sr">
+      </div>
+    </section>
+
+    <div id="customers"></div>
+
+    <div id="empty" class="card empty hidden">
+      <b>No customers yet</b>
+      Add your first customer to start the ledger.
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button id="emptyAdd" class="btn primary" type="button">+ Add customer</button>
+        <button id="loadSample" class="btn" type="button">Load sample data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- detail view -->
+  <div id="detailView" class="hidden">
+    <section class="card">
+      <div class="row">
+        <button id="back" class="btn sm" type="button">← All customers</button>
+        <span class="spacer"></span>
+        <button id="editCust" class="btn sm" type="button">Edit</button>
+        <button id="delCust" class="btn sm danger" type="button">Delete</button>
+      </div>
+      <div style="margin-top:12px">
+        <h2 id="dName" style="margin-bottom:2px"></h2>
+        <p id="dPhone" class="small muted"></p>
+        <div id="dBal" class="bigbal"></div>
+        <p id="dBalNote" class="small muted"></p>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="addEntry" class="btn primary" type="button">+ Add entry</button>
+        <a id="wa" class="btn" target="_blank" rel="noopener">WhatsApp reminder</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Entries</h2>
+      <div id="entries"></div>
+    </section>
+  </div>
+</main>
+
+<!-- customer dialog -->
+<dialog id="dlgCustomer">
+  <form method="dialog" id="formCustomer">
+    <div class="dlg-head"><h3 id="custDlgTitle">Add customer</h3></div>
+    <div class="dlg-body">
+      <label class="field"><span>Name</span><input id="fName" type="text" required maxlength="60" autocomplete="off"></label>
+      <label class="field"><span>Phone (optional, for WhatsApp)</span><input id="fPhone" type="tel" maxlength="15" inputmode="numeric" placeholder="98765 43210"></label>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="custCancel">Cancel</button>
+      <button class="btn primary" type="submit" id="custSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- entry dialog -->
+<dialog id="dlgEntry">
+  <form method="dialog" id="formEntry">
+    <div class="dlg-head"><h3>Add entry</h3></div>
+    <div class="dlg-body">
+      <div class="seg" id="entryType" role="group" aria-label="Entry type">
+        <button type="button" data-type="gave" aria-pressed="true">Gave udhaar</button>
+        <button type="button" data-type="got" aria-pressed="false">Got payment</button>
+      </div>
+      <label class="field" style="margin-top:12px"><span>Amount (₹)</span>
+        <input id="fAmount" type="number" min="1" step="1" inputmode="decimal" required>
+      </label>
+      <label class="field"><span>Note (optional)</span><input id="fNote" type="text" maxlength="80" placeholder="e.g. 2 kg atta, saman"></label>
+      <label class="field"><span>Date</span><input id="fDate" type="date"></label>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="entryCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save entry</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <span>PixBindu Edit</span>
+  <span>·</span>
+  <span data-build></span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+<script src="udhaar.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekh — Krutidev to Unicode — PixBindu Edit</title>
+<meta name="description" content="Convert Krutidev (legacy Hindi font) text to clean Unicode, and fix broken matras in Hindi text copied from PDFs. Runs in your browser.">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  textarea { font-size: 1rem; }
+  #out { background: var(--surface-2); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .samples { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="backlink" href="../../">← All tools</a>
+  <span class="spacer"></span>
+  <span class="pill">Nothing is uploaded</span>
+</header>
+
+<main class="wrap narrow">
+  <section class="hero">
+    <h1>Lekh</h1>
+    <p>Turn old Krutidev Hindi into clean Unicode — or repair Hindi text copied out of a PDF. Paste on the left, read the result on the right; it updates as you type.</p>
+  </section>
+
+  <section class="card">
+    <div class="seg" id="modes" role="group" aria-label="Mode">
+      <button type="button" data-mode="kruti" aria-pressed="true">Krutidev → Unicode</button>
+      <button type="button" data-mode="clean" aria-pressed="false">Fix copied Unicode</button>
+    </div>
+
+    <label class="field" style="margin-top:14px">
+      <span id="inLabel">Paste Krutidev text (for example: esjk uke jke gS)</span>
+      <textarea id="in" rows="7" spellcheck="false" placeholder="Yahan Krutidev text paste karein…"></textarea>
+    </label>
+
+    <div class="row" id="opts">
+      <label class="check"><input type="checkbox" id="optDigits" checked> Devanagari digits (०१२…)</label>
+      <label class="check"><input type="checkbox" id="optTypos" checked> Repair common typing slips</label>
+      <label class="check hidden" id="optZwWrap"><input type="checkbox" id="optZw"> Remove zero-width characters</label>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" type="button" id="sample">Load a sample</button>
+      <button class="btn sm" type="button" id="clear">Clear</button>
+      <span class="spacer"></span>
+      <span id="chars" class="small muted"></span>
+    </div>
+
+    <hr class="sep">
+
+    <label class="field">
+      <span>Result (Unicode)</span>
+      <textarea id="out" rows="7" readonly spellcheck="false" placeholder="Result yahan aayega…"></textarea>
+    </label>
+
+    <div class="row">
+      <button class="btn primary" type="button" id="copy">Copy result</button>
+      <button class="btn" type="button" id="save">Download .txt</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <p id="unmapped" class="small muted" style="margin-top:8px"></p>
+  </section>
+
+  <p class="note">The Kruti Dev 010 mapping engine is MIT-licensed work by TextEase (see <a href="krutidev.LICENSE.txt">its licence</a>). Kruti Dev 011 and 055 are very close; test a word or two if your document uses another version.</p>
+</main>
+
+<footer class="foot">
+  <span>PixBindu Edit</span>
+  <span>·</span>
+  <span data-build></span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+<script src="krutidev.js"></script>
+<script src="lekh.js"></script>
+</body>
+</html>

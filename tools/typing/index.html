@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi Typing Test — PixBindu Edit</title>
+<meta name="description" content="A timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript keyboard chart. Runs fully in your browser.">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  .passage {
+    font-size: 1.18rem; line-height: 2.1; letter-spacing: .01em;
+    background: var(--surface-2); border-radius: 12px; padding: 14px 16px;
+    user-select: none; word-break: break-word;
+  }
+  .passage span { border-radius: 3px; }
+  .passage span.ok { color: var(--ok); }
+  .passage span.bad { color: var(--danger); background: var(--danger-soft); text-decoration: underline; }
+  .passage span.cur { background: var(--accent); color: var(--accent-ink); }
+  .passage span.todo { color: var(--muted); }
+
+  #typed {
+    font-size: 1.05rem; min-height: 110px; margin-top: 12px;
+    font-family: var(--font);
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .stat { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .stat span { display: block; font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .stat b { font-size: 1.3rem; }
+  .stat.time b { color: var(--accent); }
+
+  .result { border: 1px solid var(--accent); border-radius: 14px; padding: 16px; margin-top: 14px; }
+  .result h2 { margin-bottom: 8px; }
+  .result .big { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1; }
+
+  .kbd { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+  .krow { display: flex; gap: 4px; }
+  .key {
+    min-width: 40px; flex: 1; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--surface); padding: 4px 3px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; line-height: 1.15;
+  }
+  .key .en { font-size: .62rem; color: var(--muted); font-weight: 700; }
+  .key .nm { font-size: 1.05rem; }
+  .key .sh { font-size: .7rem; color: var(--muted); }
+  .kbdnote { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="backlink" href="../../">← All tools</a>
+  <span class="spacer"></span>
+  <span class="pill">Works offline</span>
+</header>
+
+<main class="wrap narrow">
+  <section class="hero">
+    <h1>Hindi Typing Test</h1>
+    <p>Pick a passage and a time limit, type in Devanagari with your Inscript keyboard, and watch your speed and accuracy live. Nothing is uploaded.</p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <label class="field grow" style="margin-bottom:0">
+        <span>Passage</span>
+        <select id="passage"></select>
+      </label>
+      <label class="field grow" style="margin-bottom:0">
+        <span>Time limit</span>
+        <select id="duration">
+          <option value="60">1 minute</option>
+          <option value="120" selected>2 minutes</option>
+          <option value="300">5 minutes</option>
+          <option value="600">10 minutes</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="start" class="btn primary" type="button">Start test</button>
+      <button id="reset" class="btn" type="button">Reset</button>
+      <span class="spacer"></span>
+      <span id="best" class="small muted"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="stats">
+      <div class="stat time"><span>Time left</span><b id="tTime">0:00</b></div>
+      <div class="stat"><span>WPM</span><b id="tWpm">0</b></div>
+      <div class="stat"><span>CPM</span><b id="tCpm">0</b></div>
+      <div class="stat"><span>Accuracy</span><b id="tAcc">100%</b></div>
+    </div>
+
+    <div id="passageText" class="passage" style="margin-top:14px"></div>
+
+    <label class="field" style="margin-top:12px">
+      <span>Type here</span>
+      <textarea id="typed" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" disabled placeholder="Press “Start test” and start typing…"></textarea>
+    </label>
+
+    <div id="result" class="result hidden">
+      <h2>Result</h2>
+      <div class="row" style="align-items:flex-end;gap:24px">
+        <div><div class="big" id="rWpm">0</div><span class="small muted">words per minute</span></div>
+        <div><div class="big" id="rCpm">0</div><span class="small muted">characters per minute</span></div>
+        <div><div class="big" id="rAcc">0%</div><span class="small muted">accuracy</span></div>
+      </div>
+      <p id="rDetail" class="small muted" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Inscript keyboard chart (Windows: Hindi Traditional)</summary>
+      <div id="kbd" class="kbd" style="margin-top:12px"></div>
+      <p class="kbdnote">Each key shows the English key (top), the character it types (large) and the Shift character (small). Type the consonant first, then the matra — K then F gives कि. On Android, add Hindi in Gboard or enable the Inscript layout. Turn on the on-screen keyboard in your OS settings to see the keys.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>PixBindu Edit</span>
+  <span>·</span>
+  <span data-build></span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+<script src="passages.js"></script>
+<script src="typing.js"></script>
+</body>
+</html>

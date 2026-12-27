@@ -1,0 +1,132 @@
+/* PixBindu Edit — shared helpers.
+   Loaded by every page before the tool's own script. */
+(function () {
+  'use strict';
+
+  // Shown in the footer of every page. Bump this line with every real change
+  // so a stale browser copy is easy to spot.
+  var BUILD = 'v1.0.0 · 27 Dec 2026';
+
+  var PBD = {};
+
+  PBD.BUILD = BUILD;
+
+  PBD.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  PBD.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  // Fill every element that has data-build with the version stamp.
+  PBD.stamp = function () {
+    PBD.$$('[data-build]').forEach(function (el) { el.textContent = BUILD; });
+  };
+
+  // A small message that floats at the bottom of the screen.
+  var toastTimer = null;
+  PBD.toast = function (msg) {
+    var el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  };
+
+  // Save a Blob or string as a file in the user's downloads.
+  PBD.download = function (blobOrText, filename) {
+    var blob = blobOrText instanceof Blob
+      ? blobOrText
+      : new Blob([blobOrText], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  };
+
+  PBD.fmtKB = function (bytes) { return (bytes / 1024).toFixed(1) + ' KB'; };
+
+  PBD.uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+
+  // localStorage that never throws (private mode, full quota, corrupt JSON).
+  PBD.store = {
+    get: function (key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    },
+    set: function (key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (e) { PBD.toast('Could not save — browser storage is full or blocked'); return false; }
+    }
+  };
+
+  // Copy text to the clipboard, with a fallback for older browsers.
+  PBD.copy = function (text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  };
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  // Read a file the user picked (or dropped) as text.
+  PBD.readText = function (file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result)); };
+      r.onerror = function () { reject(r.error || new Error('read failed')); };
+      r.readAsText(file);
+    });
+  };
+
+  // Rupee formatting: 1234567.5 -> "12,34,567.50"
+  PBD.money = function (n, decimals) {
+    var d = decimals == null ? 0 : decimals;
+    var neg = n < 0;
+    var parts = Math.abs(n).toFixed(d).split('.');
+    var x = parts[0];
+    var last3 = x.slice(-3);
+    var rest = x.slice(0, -3);
+    if (rest) last3 = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+    var out = last3 + (parts[1] ? '.' + parts[1] : '');
+    return (neg ? '-' : '') + '₹' + out;
+  };
+
+  // Today as YYYY-MM-DD in the user's local time.
+  PBD.today = function () {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  };
+
+  // "2026-12-27" -> "27 Dec 2026"
+  PBD.prettyDate = function (iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return iso || '';
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return (+p[2]) + ' ' + (months[+p[1] - 1] || '') + ' ' + p[0];
+  };
+
+  document.addEventListener('DOMContentLoaded', PBD.stamp);
+
+  window.PBD = PBD;
+})();

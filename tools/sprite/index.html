@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Animator — PixBindu Edit</title>
+<meta name="description" content="Draw pixel art frame by frame and export an animated GIF or a sprite sheet. Runs fully in your browser.">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  .sp-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 760px) { .sp-grid { grid-template-columns: minmax(0, 1fr) 280px; } }
+
+  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tool {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font: inherit; font-size: .85rem; font-weight: 600;
+    padding: 7px 10px; border-radius: 9px; cursor: pointer;
+  }
+  .tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .boardwrap { display: flex; justify-content: center; }
+  .board {
+    position: relative; width: min(440px, 100%);
+    aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+    background:
+      repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 20px 20px;
+    box-shadow: 0 0 0 1px var(--line);
+    touch-action: none; cursor: crosshair;
+  }
+  .board canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #grid { pointer-events: none; opacity: .5; }
+  .board.playing { box-shadow: 0 0 0 2px var(--accent); }
+
+  .palette { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sw {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line);
+    cursor: pointer; padding: 0;
+  }
+  .sw[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .frames { display: flex; gap: 8px; flex-wrap: wrap; }
+  .frm {
+    position: relative; width: 56px; height: 56px; padding: 0;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2);
+    cursor: pointer; overflow: hidden;
+  }
+  .frm canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  .frm[aria-pressed="true"] { border-color: var(--accent); outline: 2px solid var(--accent); }
+  .frm .num {
+    position: absolute; left: 2px; bottom: 2px; font-size: .62rem; font-weight: 700;
+    background: var(--surface); color: var(--muted); border-radius: 4px; padding: 0 3px;
+  }
+  .frm-add {
+    width: 56px; height: 56px; border-radius: 9px; border: 1px dashed var(--line);
+    background: transparent; color: var(--muted); font-size: 1.4rem; cursor: pointer;
+  }
+  .previewrow { display: flex; gap: 12px; align-items: center; }
+  #preview {
+    width: 92px; height: 92px; border-radius: 10px; image-rendering: pixelated;
+    background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 14px 14px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  input[type=color] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  input[type=range] { width: 100%; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="backlink" href="../../">← All tools</a>
+  <span class="spacer"></span>
+  <span class="pill">Auto-saved in this browser</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Sprite Animator</h1>
+    <p>Draw pixel art one frame at a time, watch it play, and export an animated GIF or a sprite sheet. Your work is saved in this browser as you draw.</p>
+  </section>
+
+  <div class="sp-grid">
+
+    <section class="card">
+      <div class="toolbar" id="tools" role="group" aria-label="Drawing tools">
+        <button class="tool" type="button" data-tool="pencil" aria-pressed="true">Pencil</button>
+        <button class="tool" type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
+        <button class="tool" type="button" data-tool="fill" aria-pressed="false">Fill</button>
+        <button class="tool" type="button" data-tool="picker" aria-pressed="false">Pick colour</button>
+        <span class="spacer"></span>
+        <button class="tool" type="button" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+        <button class="tool" type="button" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+      </div>
+
+      <div class="boardwrap" style="margin-top:12px">
+        <div class="board" id="board">
+          <canvas id="art"></canvas>
+          <canvas id="grid"></canvas>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <label class="check"><input type="checkbox" id="onion" checked> Onion skin (previous frame)</label>
+        <span class="spacer"></span>
+        <label class="check"><input type="checkbox" id="showGrid" checked> Grid</label>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Colour</h2>
+        <div class="palette" id="palette"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="color" id="colorPick" value="#1d2b53" aria-label="Pick a colour">
+          <span class="small muted">Pick any colour</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Frames</h2>
+        <div class="frames" id="frames"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" type="button" id="dupFrame">Duplicate</button>
+          <button class="btn sm" type="button" id="delFrame">Delete</button>
+          <button class="btn sm" type="button" id="leftFrame">←</button>
+          <button class="btn sm" type="button" id="rightFrame">→</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Play</h2>
+        <div class="previewrow">
+          <canvas id="preview" width="64" height="64"></canvas>
+          <div class="grow">
+            <button class="btn sm primary" type="button" id="playBtn">Play</button>
+            <label class="small muted" style="display:block;margin-top:8px">Speed: <span id="fpsText">8</span> fps</label>
+            <input type="range" id="fps" min="1" max="24" value="8">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Export</h2>
+        <div class="row">
+          <button class="btn sm primary" type="button" id="expGif">GIF</button>
+          <button class="btn sm" type="button" id="expSheet">Sprite sheet</button>
+          <button class="btn sm" type="button" id="expPng">This frame</button>
+        </div>
+        <hr class="sep">
+        <div class="row">
+          <button class="btn sm" type="button" id="saveProj">Save project</button>
+          <button class="btn sm" type="button" id="loadProj">Load project</button>
+          <input type="file" id="projFile" accept="application/json,.json" class="sr">
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="field grow" style="margin:0">
+            <span>Canvas size</span>
+            <select id="size">
+              <option value="16">16 × 16</option>
+              <option value="24">24 × 24</option>
+              <option value="32" selected>32 × 32</option>
+              <option value="48">48 × 48</option>
+              <option value="64">64 × 64</option>
+            </select>
+          </label>
+          <button class="btn sm danger" type="button" id="newAll">Clear all</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>PixBindu Edit</span>
+  <span>·</span>
+  <span data-build></span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+<script src="gif.js"></script>
+<script src="sprite.js"></script>
+</body>
+</html>
