@@ -25,7 +25,7 @@
     editor: $('#editor'), stage: $('#stage'), cv: $('#stageCanvas'),
     zoom: $('#zoom'), rotate: $('#rotate'), reset: $('#reset'), change: $('#change'),
     preview: $('#preview'), sizeText: $('#sizeText'), dimText: $('#dimText'),
-    status: $('#status'), download: $('#download')
+    status: $('#status'), download: $('#download'), quality: $('#quality')
   };
 
   var state = {
@@ -268,6 +268,7 @@
       ctx.drawImage(state.src, -state.ox / s, -state.oy / s, state.stageW / s, state.stageH / s, 0, 0, sp.w, sp.h);
 
       var maxB = sp.max * 1024, minB = sp.min * 1024;
+      var smallest = el.quality.value === 'small';
       var lo = 0.3, hi = 1.0, best = null;
       for (var i = 0; i < 14; i++) {
         var mid = (lo + hi) / 2;
@@ -276,6 +277,7 @@
         if (b.size <= maxB) { best = b; lo = mid; } else { hi = mid; }
       }
       if (!best) best = await toBlob(c, 0.3);
+      if (smallest) best = await toBlob(c, 0.3);   // lowest quality, then pad up to the minimum
 
       var blob = best, note = '';
       if (blob.size < minB) {
@@ -322,6 +324,8 @@
       el.status.style.color = 'var(--ok)';
     }
   }
+
+  el.quality.addEventListener('change', scheduleEncode);
 
   el.download.addEventListener('click', function () {
     if (!state.out) return;

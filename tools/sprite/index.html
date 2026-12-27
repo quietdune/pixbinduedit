@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprite Animator — PixBindu Edit</title>
+<title>Chalchitra — Sprite Animator — PixBindu Edit</title>
 <meta name="description" content="Draw pixel art frame by frame and export an animated GIF or a sprite sheet. Runs fully in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
@@ -75,7 +75,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <h1>Sprite Animator</h1>
+    <h1>Chalchitra <span class="tagline">Sprite Animator</span></h1>
     <p>Draw pixel art one frame at a time, watch it play, and export an animated GIF or a sprite sheet. Your work is saved in this browser as you draw.</p>
   </section>
 
@@ -120,6 +120,11 @@
         <h2>Frames</h2>
         <div class="frames" id="frames"></div>
         <div class="row" style="margin-top:10px">
+          <button class="btn sm" type="button" id="flipH">Flip H</button>
+          <button class="btn sm" type="button" id="flipV">Flip V</button>
+          <button class="btn sm" type="button" id="clearFrame">Clear frame</button>
+        </div>
+        <div class="row" style="margin-top:8px">
           <button class="btn sm" type="button" id="dupFrame">Duplicate</button>
           <button class="btn sm" type="button" id="delFrame">Delete</button>
           <button class="btn sm" type="button" id="leftFrame">←</button>

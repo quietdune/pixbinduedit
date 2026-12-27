@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hindi Typing Test — PixBindu Edit</title>
+<title>Akshar — Hindi Typing Test — PixBindu Edit</title>
 <meta name="description" content="A timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript keyboard chart. Runs fully in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
@@ -58,7 +58,7 @@
 
 <main class="wrap narrow">
   <section class="hero">
-    <h1>Hindi Typing Test</h1>
+    <h1>Akshar <span class="tagline">Hindi Typing Test</span></h1>
     <p>Pick a passage and a time limit, type in Devanagari with your Inscript keyboard, and watch your speed and accuracy live. Nothing is uploaded.</p>
   </section>
 
@@ -76,6 +76,12 @@
           <option value="300">5 minutes</option>
           <option value="600">10 minutes</option>
         </select>
+      </label>
+    </div>
+    <div id="customWrap" class="hidden" style="margin-top:12px">
+      <label class="field" style="margin:0">
+        <span>Your own passage (at least 20 characters)</span>
+        <textarea id="customText" rows="3" placeholder="Paste or type the text you want to practise…"></textarea>
       </label>
     </div>
     <div class="row" style="margin-top:12px">

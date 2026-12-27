@@ -14,6 +14,7 @@
     palette: $('#palette'), colorPick: $('#colorPick'),
     frames: $('#frames'), dupFrame: $('#dupFrame'), delFrame: $('#delFrame'),
     leftFrame: $('#leftFrame'), rightFrame: $('#rightFrame'),
+    flipH: $('#flipH'), flipV: $('#flipV'), clearFrame: $('#clearFrame'),
     preview: $('#preview'), playBtn: $('#playBtn'), fps: $('#fps'), fpsText: $('#fpsText'),
     expGif: $('#expGif'), expSheet: $('#expSheet'), expPng: $('#expPng'),
     saveProj: $('#saveProj'), loadProj: $('#loadProj'), projFile: $('#projFile'),
@@ -281,6 +282,34 @@
     if (state.cur >= state.frames.length) state.cur = state.frames.length - 1;
     renderAll(); save();
   });
+  el.flipH.addEventListener('click', function () {
+    pushUndo();
+    var f = frame(), w = state.w, h = state.h;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < Math.floor(w / 2); x++) {
+        var i = y * w + x, j = y * w + (w - 1 - x);
+        var t = f.pixels[i]; f.pixels[i] = f.pixels[j]; f.pixels[j] = t;
+      }
+    }
+    renderAll(); save();
+  });
+  el.flipV.addEventListener('click', function () {
+    pushUndo();
+    var f = frame(), w = state.w, h = state.h;
+    for (var y = 0; y < Math.floor(h / 2); y++) {
+      for (var x = 0; x < w; x++) {
+        var i = y * w + x, j = (h - 1 - y) * w + x;
+        var t = f.pixels[i]; f.pixels[i] = f.pixels[j]; f.pixels[j] = t;
+      }
+    }
+    renderAll(); save();
+  });
+  el.clearFrame.addEventListener('click', function () {
+    pushUndo();
+    frame().pixels.fill(null);
+    renderAll(); save();
+  });
+
   el.leftFrame.addEventListener('click', function () {
     if (state.cur === 0) return;
     pushUndo();

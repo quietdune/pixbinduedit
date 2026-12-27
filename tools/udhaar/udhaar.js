@@ -9,12 +9,12 @@
   var db = PBD.store.get(KEY, { customers: [] });
   if (!db || !Array.isArray(db.customers)) db = { customers: [] };
 
-  var ui = { view: 'list', custId: null, query: '', entryType: 'gave', editingId: null };
+  var ui = { view: 'list', custId: null, query: '', filter: 'all', entryType: 'gave', editingId: null };
 
   var el = {
     listView: $('#listView'), detailView: $('#detailView'),
     sumGet: $('#sumGet'), sumPay: $('#sumPay'),
-    search: $('#search'), addCustomer: $('#addCustomer'),
+    search: $('#search'), addCustomer: $('#addCustomer'), filterSeg: $('#filterSeg'),
     customers: $('#customers'), empty: $('#empty'), emptyAdd: $('#emptyAdd'), loadSample: $('#loadSample'),
     exportJson: $('#exportJson'), exportCsv: $('#exportCsv'), importBtn: $('#importBtn'), importFile: $('#importFile'),
     back: $('#back'), dName: $('#dName'), dPhone: $('#dPhone'), dBal: $('#dBal'), dBalNote: $('#dBalNote'),
@@ -39,6 +39,9 @@
   function renderList() {
     var q = ui.query.trim().toLowerCase();
     var list = db.customers.filter(function (c) {
+      var b = balance(c);
+      if (ui.filter === 'owe' && b <= 0) return false;
+      if (ui.filter === 'clear' && b > 0) return false;
       if (!q) return true;
       return c.name.toLowerCase().indexOf(q) >= 0 || (c.phone || '').indexOf(q) >= 0;
     });
@@ -304,6 +307,16 @@
 
   // --------------------------------------------------------------- search --
   el.search.addEventListener('input', function () { ui.query = el.search.value; renderList(); });
+
+  el.filterSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-filter]');
+    if (!b) return;
+    ui.filter = b.dataset.filter;
+    PBD.$$('#filterSeg button').forEach(function (x) {
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    renderList();
+  });
 
   // ---------------------------------------------------------------- start --
   renderList();

@@ -7,7 +7,7 @@
   var el = {
     modes: $('#modes'), input: $('#in'), out: $('#out'), inLabel: $('#inLabel'),
     optDigits: $('#optDigits'), optTypos: $('#optTypos'), optZw: $('#optZw'), optZwWrap: $('#optZwWrap'),
-    sample: $('#sample'), clear: $('#clear'), copy: $('#copy'), save: $('#save'),
+    sample: $('#sample'), clear: $('#clear'), copy: $('#copy'), save: $('#save'), swap: $('#swap'),
     chars: $('#chars'), stats: $('#stats'), unmapped: $('#unmapped')
   };
 
@@ -151,6 +151,18 @@
     el.input.value = '';
     run();
     el.input.focus();
+  });
+
+  el.swap.addEventListener('click', function () {
+    if (!el.out.value) { PBD.toast('Nothing to move yet'); return; }
+    var txt = el.out.value;
+    if (mode === 'kruti') {
+      var b = document.querySelector('#modes button[data-mode="clean"]');
+      if (b) b.click();           // switching mode clears the input, so fill it after
+    }
+    el.input.value = txt;
+    run();
+    PBD.toast('Moved to the input — edit it and run again');
   });
 
   el.copy.addEventListener('click', function () {

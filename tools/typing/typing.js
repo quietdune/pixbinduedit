@@ -8,7 +8,7 @@
     best: $('#best'), text: $('#passageText'), typed: $('#typed'),
     tTime: $('#tTime'), tWpm: $('#tWpm'), tCpm: $('#tCpm'), tAcc: $('#tAcc'),
     result: $('#result'), rWpm: $('#rWpm'), rCpm: $('#rCpm'), rAcc: $('#rAcc'), rDetail: $('#rDetail'),
-    kbd: $('#kbd')
+    kbd: $('#kbd'), customWrap: $('#customWrap'), customText: $('#customText')
   };
 
   var BEST_KEY = 'pbd.typing.best';
@@ -21,9 +21,20 @@
     o.value = p.id; o.textContent = p.label;
     el.passage.appendChild(o);
   });
+  var ownOption = document.createElement('option');
+  ownOption.value = '__own'; ownOption.textContent = 'My own text…';
+  el.passage.appendChild(ownOption);
 
   function currentPassage() {
+    if (el.passage.value === '__own') {
+      var t = (el.customText.value || '').replace(/\s+/g, ' ').trim();
+      return { id: '__own', text: t };
+    }
     return PBDTyping.passages.filter(function (p) { return p.id === el.passage.value; })[0] || PBDTyping.passages[0];
+  }
+
+  function showOwn() {
+    el.customWrap.classList.toggle('hidden', el.passage.value !== '__own');
   }
 
   function buildPassage() {
@@ -92,6 +103,10 @@
 
   // --------------------------------------------------------- start / end --
   function startRun() {
+    if (el.passage.value === '__own' && currentPassage().text.length < 20) {
+      PBD.toast('Write at least 20 characters in your own passage');
+      return;
+    }
     run.target = currentPassage().text;
     run.durationSec = +el.duration.value;
     buildPassage();
@@ -157,7 +172,11 @@
     if (c.typed.length >= c.target.length) finish();
   });
 
-  el.passage.addEventListener('change', function () { if (!run.active) buildPassage(); });
+  el.passage.addEventListener('change', function () {
+    showOwn();
+    if (!run.active) buildPassage();
+  });
+  el.customText.addEventListener('input', function () { if (!run.active) buildPassage(); });
   el.duration.addEventListener('change', function () { if (!run.active) el.tTime.textContent = fmtTime(+el.duration.value); });
 
   // ------------------------------------------------------- keyboard chart --

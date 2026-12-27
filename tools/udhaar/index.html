@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Udhaar Ledger — PixBindu Edit</title>
+<title>Khata — Udhaar Ledger — PixBindu Edit</title>
 <meta name="description" content="An offline credit ledger for a small shop: who owes what, paid marks and a ready WhatsApp reminder. Data stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
@@ -57,7 +57,7 @@
 
 <main class="wrap narrow">
   <section class="hero">
-    <h1>Udhaar Ledger</h1>
+    <h1>Khata <span class="tagline">Udhaar Ledger</span></h1>
     <p>Your shop's credit book: who owes you, what they paid, and a one-tap WhatsApp reminder. Everything is saved on this device — no login, no server.</p>
   </section>
 
@@ -71,6 +71,11 @@
       <div class="row" style="margin-top:12px">
         <input id="search" type="text" placeholder="Search by name or phone" class="grow" aria-label="Search customers">
         <button id="addCustomer" class="btn primary" type="button">+ Add customer</button>
+      </div>
+      <div class="seg" id="filterSeg" role="group" aria-label="Filter customers" style="margin-top:12px">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="owe" aria-pressed="false">Owes me</button>
+        <button type="button" data-filter="clear" aria-pressed="false">Settled</button>
       </div>
       <div class="row" style="margin-top:10px">
         <button id="exportJson" class="btn sm" type="button">Backup (.json)</button>

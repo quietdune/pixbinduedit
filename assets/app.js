@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v2.0.0 · 27 Dec 2026';
+  var BUILD = 'v2.1.0 · 27 Dec 2026';
 
   var PBD = {};
 
@@ -126,7 +126,133 @@
     return (+p[2]) + ' ' + (months[+p[1] - 1] || '') + ' ' + p[0];
   };
 
-  document.addEventListener('DOMContentLoaded', PBD.stamp);
+  // ---------------------------------------------------------- appearance --
+  // Theme (auto / light / dark) and a site-wide accent colour. Both are saved
+  // in this browser. "default" means each tool keeps its own colour.
+
+  var THEME_KEY = 'pbd.theme';
+  var ACCENT_KEY = 'pbd.accent';
+
+  var ACCENTS = [
+    { id: 'default', name: 'Tool colour', a: '', b: '' },
+    { id: 'indigo', name: 'Indigo', a: '#6366f1', b: '#8b5cf6' },
+    { id: 'violet', name: 'Violet', a: '#8b5cf6', b: '#d946ef' },
+    { id: 'emerald', name: 'Emerald', a: '#10b981', b: '#14b8a6' },
+    { id: 'amber', name: 'Amber', a: '#f59e0b', b: '#f97316' },
+    { id: 'rose', name: 'Rose', a: '#f43f5e', b: '#ec4899' },
+    { id: 'ocean', name: 'Ocean', a: '#0ea5e9', b: '#6366f1' }
+  ];
+
+  PBD.theme = {
+    mode: function () { return PBD.store.get(THEME_KEY, 'auto'); },
+    accent: function () { return PBD.store.get(ACCENT_KEY, 'default'); },
+
+    apply: function () {
+      var mode = PBD.theme.mode();
+      var root = document.documentElement;
+      if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+      else root.removeAttribute('data-theme');
+
+      var acc = ACCENTS.filter(function (x) { return x.id === PBD.theme.accent(); })[0] || ACCENTS[0];
+      if (document.body) {
+        if (acc.a) {
+          document.body.style.setProperty('--accent', acc.a);
+          document.body.style.setProperty('--accent-2', acc.b);
+        } else {
+          document.body.style.removeProperty('--accent');
+          document.body.style.removeProperty('--accent-2');
+        }
+      }
+      return acc.id;
+    },
+
+    setMode: function (m) { PBD.store.set(THEME_KEY, m); PBD.theme.apply(); PBD.theme.sync(); },
+    setAccent: function (id) { PBD.store.set(ACCENT_KEY, id); PBD.theme.apply(); PBD.theme.sync(); },
+
+    // Refresh the open Theme panel so its buttons show the saved choice.
+    sync: function () {
+      var dlg = document.getElementById('pbdThemeDlg');
+      if (!dlg) return;
+      var mode = PBD.theme.mode(), accent = PBD.theme.accent();
+      PBD.$$('#pbdThemeSeg button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+      });
+      PBD.$$('#pbdAccentRow button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.accent === accent ? 'true' : 'false');
+      });
+      var note = document.getElementById('pbdAccentNote');
+      if (note) note.textContent = accent === 'default'
+        ? '“Tool colour” gives each tool its own colour.'
+        : 'One colour for every tool on every page.';
+    }
+  };
+
+  // The Theme button + panel are added to every page from here, so a page only
+  // needs the shared stylesheet and this script.
+  function buildThemePanel() {
+    var topbar = document.querySelector('.topbar');
+    if (!topbar || document.getElementById('pbdThemeBtn')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'pbdThemeBtn';
+    btn.type = 'button';
+    btn.className = 'btn sm theme-btn';
+    btn.title = 'Theme and colour';
+    btn.setAttribute('aria-label', 'Theme and colour');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Theme</span>';
+    topbar.appendChild(btn);
+
+    var dlg = document.createElement('dialog');
+    dlg.id = 'pbdThemeDlg';
+    dlg.innerHTML =
+      '<div class="dlg-head"><h3>Appearance</h3></div>' +
+      '<div class="dlg-body">' +
+        '<p class="field-label">Theme</p>' +
+        '<div class="seg" id="pbdThemeSeg" role="group" aria-label="Theme">' +
+          '<button type="button" data-mode="auto">Auto</button>' +
+          '<button type="button" data-mode="light">Light</button>' +
+          '<button type="button" data-mode="dark">Dark</button>' +
+        '</div>' +
+        '<p class="field-label" style="margin-top:18px">Theme colour</p>' +
+        '<div class="swatches" id="pbdAccentRow"></div>' +
+        '<p class="small muted" id="pbdAccentNote" style="margin-top:10px"></p>' +
+      '</div>' +
+      '<div class="dlg-foot"><button class="btn" type="button" id="pbdThemeDone">Done</button></div>';
+    document.body.appendChild(dlg);
+
+    var row = dlg.querySelector('#pbdAccentRow');
+    ACCENTS.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (a.id === 'default' ? ' swatch-default' : '');
+      b.dataset.accent = a.id;
+      b.title = a.name;
+      b.setAttribute('aria-label', a.name);
+      if (a.a) b.style.background = 'linear-gradient(135deg,' + a.a + ',' + a.b + ')';
+      row.appendChild(b);
+    });
+
+    btn.addEventListener('click', function () { PBD.theme.sync(); dlg.showModal(); });
+    dlg.querySelector('#pbdThemeDone').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('#pbdThemeSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-mode]');
+      if (b) PBD.theme.setMode(b.dataset.mode);
+    });
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-accent]');
+      if (b) PBD.theme.setAccent(b.dataset.accent);
+    });
+  }
+
+  function init() {
+    PBD.stamp();
+    PBD.theme.apply();
+    buildThemePanel();
+    PBD.theme.sync();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 
   window.PBD = PBD;
 })();

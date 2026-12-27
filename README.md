@@ -4,11 +4,11 @@ Five small browser tools that work offline. No build step, no framework, no serv
 
 | Tool | What it does |
 | --- | --- |
-| [Exam Photo Resizer](tools/photo/) | Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. |
-| [Lekh](tools/lekh/) | Convert Krutidev (legacy Hindi font) text to Unicode, and repair Hindi text copied out of a PDF. |
-| [Udhaar Ledger](tools/udhaar/) | A shopkeeper's credit book: who owes what, payments, and a WhatsApp reminder. |
-| [Sprite Animator](tools/sprite/) | Draw pixel art frame by frame, play it, export an animated GIF or a sprite sheet. |
-| [Hindi Typing Test](tools/typing/) | Timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript key chart. |
+| **Chhavi** — [Exam Photo Resizer](tools/photo/) | Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. |
+| **Lekh** — [Krutidev to Unicode](tools/lekh/) | Convert Krutidev (legacy Hindi font) text to Unicode, and repair Hindi text copied out of a PDF. |
+| **Khata** — [Udhaar Ledger](tools/udhaar/) | A shopkeeper's credit book: who owes what, payments, and a WhatsApp reminder. |
+| **Chalchitra** — [Sprite Animator](tools/sprite/) | Draw pixel art frame by frame, play it, export an animated GIF or a sprite sheet. |
+| **Akshar** — [Hindi Typing Test](tools/typing/) | Timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript key chart. |
 
 Every tool keeps its data on the device (browser storage only). Nothing is uploaded anywhere.
 An [About page](about.html) lists what each tool can do and how the site is built.
@@ -43,6 +43,10 @@ tools/typing/index.html     Hindi Typing Test page
 tools/typing/passages.js    passages + Inscript keyboard data
 tools/typing/typing.js      timer, scoring, result
 ```
+
+## Theme and colour
+
+Every page has a **Theme** button in the top bar (added by `assets/app.js`): Auto, Light or Dark, plus six theme colours. The choice is saved in this browser under `pbd.theme` and `pbd.accent`; "Tool colour" keeps each tool's own accent from `body[data-tool]` in `assets/base.css`.
 
 ## Editing it later
 

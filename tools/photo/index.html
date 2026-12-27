@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exam Photo Resizer — PixBindu Edit</title>
+<title>Chhavi — Exam Photo Resizer — PixBindu Edit</title>
 <meta name="description" content="Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. Runs fully in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
@@ -42,7 +42,7 @@
 
 <main class="wrap narrow">
   <section class="hero">
-    <h1>Exam Photo Resizer</h1>
+    <h1>Chhavi <span class="tagline">Exam Photo Resizer</span></h1>
     <p>Pick your exam's requirement, drop in a photo or signature, and get a file at the exact pixel size and KB range. The image is processed on your device and is never sent anywhere.</p>
   </section>
 
@@ -60,6 +60,13 @@
       <label class="field grow"><span>Max size (KB)</span><input id="cmax" type="number" min="1" max="5000" value="50"></label>
     </div>
     <p id="specText" class="small muted" style="margin-top:4px"></p>
+    <label class="field" style="margin-top:12px;margin-bottom:0">
+      <span>File size</span>
+      <select id="quality">
+        <option value="best" selected>Best quality that fits the limit</option>
+        <option value="small">Smallest file in the range</option>
+      </select>
+    </label>
   </section>
 
   <section class="card">
