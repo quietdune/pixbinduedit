@@ -5,25 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PixBindu Edit — small tools that just work</title>
 <meta name="description" content="Five free browser tools: exam photo resizer, Krutidev to Unicode converter, udhaar ledger, pixel sprite animator and a Hindi typing test. Nothing is uploaded.">
+<meta name="theme-color" content="#6366f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/base.css">
 </head>
-<body>
+<body data-tool="home">
 
 <header class="topbar">
   <a class="brand" href="./"><span class="brand-dot"></span>PixBindu Edit</a>
   <span class="spacer"></span>
-  <span class="pill">Runs offline</span>
+  <a class="backlink" href="about.html">About</a>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <h1>Small tools that just work.</h1>
+    <h1>Small tools that <span class="grad">just work.</span></h1>
     <p>Five free utilities that run fully inside your browser. No account, no sign-up, no server — your files and data never leave your device.</p>
   </section>
 
   <div class="toolgrid">
 
-    <a class="toolcard" href="tools/photo/">
+    <a class="toolcard t-photo" href="tools/photo/">
       <span class="ticon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3 2.5L16 12l4 4"/></svg>
       </span>
@@ -32,7 +34,7 @@
       <span class="go">Open →</span>
     </a>
 
-    <a class="toolcard" href="tools/lekh/">
+    <a class="toolcard t-lekh" href="tools/lekh/">
       <span class="ticon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14"/><path d="M12 5v14"/><path d="M8 19h8"/><path d="M5 12h7"/></svg>
       </span>
@@ -41,14 +43,14 @@
       <span class="go">Open →</span>
     </a>
 
-    <a class="toolcard" href="tools/udhaar/">
+    <a class="toolcard t-udhaar" href="tools/udhaar/">
       <span class="ticon" aria-hidden="true">₹</span>
       <h2>Udhaar Ledger</h2>
       <p>A shopkeeper's credit book: who owes what, paid marks and a ready WhatsApp reminder.</p>
       <span class="go">Open →</span>
     </a>
 
-    <a class="toolcard" href="tools/sprite/">
+    <a class="toolcard t-sprite" href="tools/sprite/">
       <span class="ticon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       </span>
@@ -57,7 +59,7 @@
       <span class="go">Open →</span>
     </a>
 
-    <a class="toolcard" href="tools/typing/">
+    <a class="toolcard t-typing" href="tools/typing/">
       <span class="ticon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
       </span>
@@ -68,13 +70,28 @@
 
   </div>
 
-  <p class="note">Everything on this site is a plain HTML, CSS and JavaScript page — open any tool and it works with the network switched off. Saved data lives only in this browser, so use a tool's own export button to keep a backup.</p>
+  <section class="about" id="about">
+    <h2>About PixBindu Edit</h2>
+    <p>PixBindu Edit is a small set of everyday tools for people in India — exam applicants, Hindi typists, shopkeepers and students. Everything is written from scratch for this project: plain HTML, CSS and JavaScript with no framework, no tracker and no server. Open any tool and it keeps working with the network switched off.</p>
+    <p>Data you save (a ledger, a sprite, your best typing score) stays in this browser only. Each tool has its own export button so you can keep a backup.</p>
+    <div class="facts">
+      <span class="pill">5 tools</span>
+      <span class="pill">No build step</span>
+      <span class="pill">No accounts</span>
+      <span class="pill">MIT licensed</span>
+      <a class="pill" href="about.html">Read more →</a>
+    </div>
+  </section>
+
+  <p class="note">Saved data lives only in this browser. Use a tool's own export button (backup, save project, download) to keep a copy.</p>
 </main>
 
 <footer class="foot">
   <span>PixBindu Edit</span>
   <span>·</span>
   <span data-build></span>
+  <span>·</span>
+  <a href="about.html">About</a>
 </footer>
 
 <script src="assets/app.js"></script>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lekh — Krutidev to Unicode — PixBindu Edit</title>
 <meta name="description" content="Convert Krutidev (legacy Hindi font) text to clean Unicode, and fix broken matras in Hindi text copied from PDFs. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
   textarea { font-size: 1rem; }
@@ -13,7 +14,7 @@
   .samples { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
-<body>
+<body data-tool="lekh">
 
 <header class="topbar">
   <a class="backlink" href="../../">← All tools</a>
@@ -67,13 +68,26 @@
     <p id="unmapped" class="small muted" style="margin-top:8px"></p>
   </section>
 
-  <p class="note">The Kruti Dev 010 mapping engine is MIT-licensed work by TextEase (see <a href="krutidev.LICENSE.txt">its licence</a>). Kruti Dev 011 and 055 are very close; test a word or two if your document uses another version.</p>
+  <p class="note">The converter is written for PixBindu Edit from the public Kruti Dev 010 character chart. Kruti Dev 011 and 055 are very close; test a word or two if your document uses another version.</p>
+  <section class="card">
+    <h2>What it can do</h2>
+    <ul class="ticks">
+      <li>Converts Kruti Dev 010 text to Unicode as you type</li>
+      <li>Handles ि typed before its letter, reph (र्) after the syllable, ्र, ्य, nukta, half letters and conjuncts</li>
+      <li>Optional Devanagari digits and repair of common typing slips</li>
+      <li>“Fix copied Unicode” moves a misplaced ि back and removes doubled halants</li>
+      <li>Copy the result or download it as a .txt file</li>
+    </ul>
+  </section>
+
 </main>
 
 <footer class="foot">
   <span>PixBindu Edit</span>
   <span>·</span>
   <span data-build></span>
+  <span>·</span>
+  <a href="../../about.html">About</a>
 </footer>
 
 <script src="../../assets/app.js"></script>

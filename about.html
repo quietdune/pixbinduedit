@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — PixBindu Edit</title>
+<meta name="description" content="What PixBindu Edit is, what each of its five tools can do, how it is built, and its licence.">
+<meta name="theme-color" content="#6366f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/base.css">
+</head>
+<body data-tool="home">
+
+<header class="topbar">
+  <a class="backlink" href="./">← All tools</a>
+  <span class="spacer"></span>
+  <span class="pill">About</span>
+</header>
+
+<main class="wrap narrow">
+  <section class="hero">
+    <h1>About <span class="grad">PixBindu Edit</span></h1>
+    <p>Five small tools for everyday work in India — exam photos, Hindi text, shop credit, pixel art and typing practice. Everything runs in your browser, and nothing you do leaves your device.</p>
+  </section>
+
+  <section class="card">
+    <h2>What each tool can do</h2>
+    <p class="hint">Open a tool from the home page. Each one has its own page and its own colour.</p>
+
+    <h3>Exam Photo Resizer <span class="pill" style="margin-left:6px">photo</span></h3>
+    <ul class="ticks">
+      <li>Eight presets from the 2026 SSC, IBPS and NTA notices, plus a <b>Custom</b> option for any width, height and KB range</li>
+      <li>Drag and zoom the photo inside the crop frame, and rotate it 90°</li>
+      <li>Automatically searches the JPEG quality to land inside the KB window</li>
+      <li>Pads a too-small file with harmless metadata so it reaches the minimum KB</li>
+      <li>Live preview with the exact size in KB and a green “in range” check</li>
+    </ul>
+
+    <hr class="sep">
+
+    <h3>Lekh — Krutidev to Unicode <span class="pill" style="margin-left:6px">lekh</span></h3>
+    <ul class="ticks">
+      <li>Converts Kruti Dev 010 text to Unicode as you type</li>
+      <li>Handles the order quirks of Kruti Dev: ि typed before its letter, reph (र्) typed after the syllable, ्र and ्य, nukta, half letters and conjuncts</li>
+      <li>Optional Devanagari digits and repair of common typing slips</li>
+      <li>“Fix copied Unicode” mode moves a misplaced ि back, removes doubled halants and stray zero-width characters</li>
+      <li>Copy the result or download it as a .txt file</li>
+    </ul>
+
+    <hr class="sep">
+
+    <h3>Udhaar Ledger <span class="pill" style="margin-left:6px">udhaar</span></h3>
+    <ul class="ticks">
+      <li>Add customers with an optional phone number</li>
+      <li>Record udhaar given and payments received, with a note and a date</li>
+      <li>See what every customer owes, and the total to collect and to pay back</li>
+      <li>One-tap WhatsApp reminder with the amount already written</li>
+      <li>Backup (.json), restore, and export the whole ledger as .csv</li>
+    </ul>
+
+    <hr class="sep">
+
+    <h3>Sprite Animator <span class="pill" style="margin-left:6px">sprite</span></h3>
+    <ul class="ticks">
+      <li>Pencil, eraser, flood fill and colour picker on a 16–64 px canvas</li>
+      <li>Frames with duplicate, delete and reorder, plus onion skin of the previous frame</li>
+      <li>Playback at 1–24 fps</li>
+      <li>Export an animated <b>GIF</b>, a sprite sheet PNG, or the current frame</li>
+      <li>Undo/redo, auto-save in the browser, and save/load the project as a file</li>
+    </ul>
+
+    <hr class="sep">
+
+    <h3>Hindi Typing Test <span class="pill" style="margin-left:6px">typing</span></h3>
+    <ul class="ticks">
+      <li>Four passages and a 1, 2, 5 or 10 minute limit</li>
+      <li>Live WPM, CPM and accuracy, with every wrong letter marked</li>
+      <li>A result card at the end, and your best score saved in the browser</li>
+      <li>The Inscript keyboard chart (IS 16350) to learn the key positions</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>How it is built</h2>
+    <ul class="ticks">
+      <li>Plain HTML, CSS and JavaScript — no framework, no build step, no dependency</li>
+      <li>Every tool is one folder under <span class="mono">tools/</span> with its own page and script</li>
+      <li>Shared design tokens in <span class="mono">assets/base.css</span>; one accent colour per tool</li>
+      <li>Works offline; data stays in browser storage, with export buttons for backups</li>
+      <li>Version shown in the footer of every page</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Accuracy notes</h2>
+    <p class="small muted">Exam photo and signature limits come from the 2026 notices of SSC, IBPS and NTA. They change every cycle, so check your own notification. NEET and JEE fix only a KB range; their pixel size is marked “suggested”. The Krutidev chart is Kruti Dev 010 — versions 011 and 055 are very close. The Inscript chart follows IS 16350, the layout Windows ships as “Hindi Traditional”.</p>
+  </section>
+
+  <section class="card">
+    <h2>Licence</h2>
+    <p class="small muted">PixBindu Edit is MIT licensed. The code is written for this project: the Krutidev converter, the GIF encoder and every tool's logic are original implementations. Character charts (Kruti Dev 010, Inscript IS 16350) and exam size limits are public reference data.</p>
+  </section>
+
+  <p class="note">Found a bug or want a change? Every tool page has its own code file, so a fix is a one-file edit.</p>
+</main>
+
+<footer class="foot">
+  <span>PixBindu Edit</span>
+  <span>·</span>
+  <span data-build></span>
+  <span>·</span>
+  <a href="./">All tools</a>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

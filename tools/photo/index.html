@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exam Photo Resizer — PixBindu Edit</title>
 <meta name="description" content="Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. Runs fully in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
   .drop {
@@ -31,7 +32,7 @@
   .outtext b { font-size: 1.05rem; }
 </style>
 </head>
-<body>
+<body data-tool="photo">
 
 <header class="topbar">
   <a class="backlink" href="../../">← All tools</a>
@@ -101,12 +102,25 @@
   </section>
 
   <p class="note">Presets are based on the 2026 notices of the exam bodies. NEET and JEE do not fix a pixel size — 200×230 is only a common suggestion, so adjust it under “Custom” if your bulletin says otherwise.</p>
+  <section class="card">
+    <h2>What it can do</h2>
+    <ul class="ticks">
+      <li>Eight presets from the 2026 SSC, IBPS and NTA notices, plus <b>Custom</b> for any width, height and KB range</li>
+      <li>Drag and zoom inside the crop frame, and rotate the photo 90°</li>
+      <li>Finds the JPEG quality that lands inside the KB window, and pads a too-small file to the minimum</li>
+      <li>Live preview with the exact size in KB and an in-range check</li>
+      <li>Nothing is uploaded — the image is processed on your device</li>
+    </ul>
+  </section>
+
 </main>
 
 <footer class="foot">
   <span>PixBindu Edit</span>
   <span>·</span>
   <span data-build></span>
+  <span>·</span>
+  <a href="../../about.html">About</a>
 </footer>
 
 <script src="../../assets/app.js"></script>

@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v1.0.0 · 27 Dec 2026';
+  var BUILD = 'v2.0.0 · 27 Dec 2026';
 
   var PBD = {};
 
