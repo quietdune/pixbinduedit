@@ -5,16 +5,16 @@
   'use strict';
   var $ = PBD.$;
 
-  // width/height in px, min/max in KB. Based on 2026 notices.
+  // Exam presets are starting points only; verify every value against the current notice.
   var PRESETS = [
-    { id: 'ssc-photo',  label: 'SSC (CGL, CHSL, MTS, CPO) · photo',          w: 100, h: 120, min: 20, max: 50 },
-    { id: 'ssc-sign',   label: 'SSC · signature',                            w: 140, h: 60,  min: 10, max: 20 },
-    { id: 'ibps-photo', label: 'IBPS / SBI · photo',                         w: 200, h: 230, min: 20, max: 50 },
-    { id: 'ibps-sign',  label: 'IBPS / SBI · signature',                     w: 140, h: 60,  min: 10, max: 20 },
-    { id: 'ibps-thumb', label: 'IBPS · left thumb impression',               w: 240, h: 240, min: 20, max: 50 },
-    { id: 'ibps-decl',  label: 'IBPS · hand-written declaration',            w: 800, h: 400, min: 50, max: 100 },
-    { id: 'nta-photo',  label: 'NEET / JEE (NTA) · photo (200×230 suggested)', w: 200, h: 230, min: 10, max: 200 },
-    { id: 'nta-sign',   label: 'NEET / JEE (NTA) · signature (140×60 suggested)', w: 140, h: 60, min: 10, max: 100 },
+    { id: 'standard-photo', label: 'Standard exam · photo',                 w: 100, h: 120, min: 20, max: 50 },
+    { id: 'standard-signature', label: 'Standard exam · signature',           w: 140, h: 60,  min: 10, max: 20 },
+    { id: 'bank-photo', label: 'Banking exam · photo',                       w: 200, h: 230, min: 20, max: 50 },
+    { id: 'bank-signature', label: 'Banking exam · signature',                w: 140, h: 60,  min: 10, max: 20 },
+    { id: 'thumb-impression', label: 'Left thumb impression',                w: 240, h: 240, min: 20, max: 50 },
+    { id: 'declaration', label: 'Hand-written declaration',                 w: 800, h: 400, min: 50, max: 100 },
+    { id: 'online-photo', label: 'Online form · photo (200×230 suggested)',   w: 200, h: 230, min: 10, max: 200 },
+    { id: 'online-signature', label: 'Online form · signature (140×60 suggested)', w: 140, h: 60, min: 10, max: 100 },
     { id: 'custom',     label: 'Custom…' }
   ];
 
@@ -42,7 +42,7 @@
     o.value = p.id; o.textContent = p.label;
     el.preset.appendChild(o);
   });
-  el.preset.value = 'ssc-photo';
+  el.preset.value = 'standard-photo';
 
   function readSpec() {
     var id = el.preset.value;
@@ -78,11 +78,16 @@
 
   // -------------------------------------------------------------- image --
   function loadFile(file) {
-    if (!file || !/^image\//.test(file.type)) { PBD.toast('Please choose an image file'); return; }
+    if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) { PBD.toast('Choose a JPG, PNG or WebP image'); return; }
+    if (file.size > 20 * 1024 * 1024) { PBD.toast('Choose an image smaller than 20 MB'); return; }
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function () {
       URL.revokeObjectURL(url);
+      if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 40000000) {
+        PBD.toast('This image is too large to process safely (maximum 40 megapixels)');
+        return;
+      }
       state.src = img; state.iw = img.naturalWidth; state.ih = img.naturalHeight;
       state.fileName = (file.name || 'photo').replace(/\.[^.]+$/, '');
       el.drop.classList.add('hidden');
@@ -117,12 +122,15 @@
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) loadFile(f);
   });
-  // Dropping on the editor area also works.
-  document.addEventListener('dragover', function (e) { e.preventDefault(); });
-  document.addEventListener('drop', function (e) {
-    e.preventDefault();
+  // Dropping on the editor works too, without hijacking drops elsewhere on the page.
+  el.editor.addEventListener('dragover', function (e) { e.preventDefault(); el.editor.classList.add('over'); });
+  el.editor.addEventListener('dragleave', function (e) {
+    if (!el.editor.contains(e.relatedTarget)) el.editor.classList.remove('over');
+  });
+  el.editor.addEventListener('drop', function (e) {
+    e.preventDefault(); el.editor.classList.remove('over');
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f && /^image\//.test(f.type)) loadFile(f);
+    if (f) loadFile(f);
   });
 
   // ---------------------------------------------------------- stage maths --
@@ -191,6 +199,17 @@
   }
   el.stage.addEventListener('pointerup', endDrag);
   el.stage.addEventListener('pointercancel', endDrag);
+  el.stage.addEventListener('keydown', function (e) {
+    if (!state.src) return;
+    var step = e.shiftKey ? 20 : 4;
+    if (e.key === 'ArrowLeft') state.ox -= step;
+    else if (e.key === 'ArrowRight') state.ox += step;
+    else if (e.key === 'ArrowUp') state.oy -= step;
+    else if (e.key === 'ArrowDown') state.oy += step;
+    else return;
+    e.preventDefault();
+    clampPan(); draw(); scheduleEncode();
+  });
 
   el.zoom.addEventListener('input', function () {
     if (!state.src) return;
@@ -228,30 +247,12 @@
 
   // ------------------------------------------------------------ encoding --
   function toBlob(canvas, q) {
-    return new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', q); });
-  }
-
-  // Add JPEG comment segments (FF FE) so a small image reaches the minimum KB.
-  // The picture data is untouched; only harmless metadata is added.
-  function padJpeg(bytes, target) {
-    var pad = target - bytes.length;
-    if (pad < 4) return new Blob([bytes], { type: 'image/jpeg' });
-    var n = Math.ceil(pad / 65537);
-    var payload = pad - 4 * n;
-    if (payload < 0) { n = 1; payload = pad - 4; }
-    var out = new Uint8Array(target);
-    out.set(bytes.subarray(0, 2), 0);          // SOI
-    var off = 2;
-    for (var i = 0; i < n; i++) {
-      var p = i === n - 1 ? payload : Math.min(65533, payload);
-      payload -= p;
-      out[off] = 0xFF; out[off + 1] = 0xFE;
-      out[off + 2] = ((p + 2) >> 8) & 0xFF; out[off + 3] = (p + 2) & 0xFF;
-      out.fill(0x20, off + 4, off + 4 + p);   // spaces
-      off += 4 + p;
-    }
-    out.set(bytes.subarray(2), off);           // rest of the JPEG
-    return new Blob([out], { type: 'image/jpeg' });
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('This browser could not encode the image'));
+      }, 'image/jpeg', q);
+    });
   }
 
   async function encode() {
@@ -270,23 +271,43 @@
       var maxB = sp.max * 1024, minB = sp.min * 1024;
       var smallest = el.quality.value === 'small';
       var lo = 0.3, hi = 1.0, best = null;
-      for (var i = 0; i < 14; i++) {
-        var mid = (lo + hi) / 2;
-        var b = await toBlob(c, mid);
-        if (!b) break;
-        if (b.size <= maxB) { best = b; lo = mid; } else { hi = mid; }
-      }
-      if (!best) best = await toBlob(c, 0.3);
-      if (smallest) best = await toBlob(c, 0.3);   // lowest quality, then pad up to the minimum
 
-      var blob = best, note = '';
-      if (blob.size < minB) {
-        var target = Math.min(maxB, minB + 1024);
-        blob = padJpeg(new Uint8Array(await blob.arrayBuffer()), target);
-        note = 'padded to reach the minimum';
+      if (smallest) {
+        // Find the lowest quality that produces a genuine JPEG inside the range.
+        for (var i = 0; i < 16; i++) {
+          var mid = (lo + hi) / 2;
+          var candidate = await toBlob(c, mid);
+          if (candidate.size < minB) {
+            lo = mid;
+          } else if (candidate.size > maxB) {
+            hi = mid;
+          } else {
+            best = candidate;
+            hi = mid;
+          }
+        }
+      } else {
+        // Find the highest quality that stays at or below the maximum size.
+        for (var j = 0; j < 16; j++) {
+          var quality = (lo + hi) / 2;
+          var blobAtQuality = await toBlob(c, quality);
+          if (blobAtQuality.size <= maxB) { best = blobAtQuality; lo = quality; }
+          else { hi = quality; }
+        }
       }
-      state.out = blob;
-      showResult(blob, note);
+
+      var note = '';
+      if (!best) {
+        var lowQuality = await toBlob(c, 0.3);
+        var highQuality = await toBlob(c, 1.0);
+        if (lowQuality.size > maxB) best = lowQuality;
+        else if (highQuality.size < minB) best = highQuality;
+        else best = Math.abs(lowQuality.size - minB) < Math.abs(highQuality.size - minB) ? lowQuality : highQuality;
+        note = 'The requested size range could not be reached without altering the image data.';
+      }
+
+      state.out = best;
+      showResult(best, note);
     } catch (err) {
       console.error(err);
       PBD.toast('Could not resize this image');
@@ -314,10 +335,10 @@
     var kb = blob.size / 1024;
     el.status.className = 'small';
     if (kb > sp.max + 0.05) {
-      el.status.textContent = 'Too big — ' + kb.toFixed(1) + ' KB is over the ' + sp.max + ' KB limit. Try a lower resolution under Custom.';
+      el.status.textContent = 'Too big — ' + kb.toFixed(1) + ' KB is over the ' + sp.max + ' KB limit. Try a lower resolution under Custom.' + (note ? ' ' + note : '');
       el.status.style.color = 'var(--danger)';
     } else if (kb < sp.min - 0.05) {
-      el.status.textContent = 'Too small — ' + kb.toFixed(1) + ' KB is under the ' + sp.min + ' KB minimum.';
+      el.status.textContent = 'Too small — ' + kb.toFixed(1) + ' KB is under the ' + sp.min + ' KB minimum.' + (note ? ' ' + note : '');
       el.status.style.color = 'var(--warn)';
     } else {
       el.status.textContent = 'In range: ' + sp.min + '–' + sp.max + ' KB' + (note ? ' (' + note + ')' : '');

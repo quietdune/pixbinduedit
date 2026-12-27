@@ -39,12 +39,18 @@
 
   function load() {
     var saved = PBD.store.get(KEY, null);
-    if (saved && saved.w && saved.h && Array.isArray(saved.frames) && saved.frames.length) {
-      state.w = saved.w; state.h = saved.h;
-      state.frames = saved.frames.map(function (f) { return { pixels: f.pixels.slice() }; });
-      state.fps = saved.fps || 8;
-      if (saved.palette && saved.palette.length) PALETTE = saved.palette;
-      state.cur = Math.min(state.cur, state.frames.length - 1);
+    if (saved) {
+      try {
+        var clean = PBDProject.validate(saved);
+        state.w = clean.w; state.h = clean.h;
+        state.frames = clean.frames;
+        state.fps = clean.fps;
+        if (clean.palette.length) PALETTE = clean.palette;
+        state.cur = Math.min(state.cur, state.frames.length - 1);
+      } catch (err) {
+        state.frames = [blankFrame()];
+        PBD.toast('Saved drawing could not be read; a fresh canvas was opened');
+      }
     } else {
       state.frames = [blankFrame()];
     }
@@ -65,7 +71,7 @@
   }
   function pushUndo() {
     state.undo.push(snapshot());
-    if (state.undo.length > 40) state.undo.shift();
+    if (state.undo.length > 20) state.undo.shift();
     state.redo = [];
   }
   function restore(snap) {
@@ -153,6 +159,7 @@
     add.type = 'button'; add.className = 'frm-add'; add.textContent = '+';
     add.title = 'Add a blank frame';
     add.addEventListener('click', function () {
+      if (state.frames.length >= PBDProject.maxFrames) { PBD.toast('A project can contain up to ' + PBDProject.maxFrames + ' frames'); return; }
       pushUndo();
       state.frames.splice(state.cur + 1, 0, blankFrame());
       state.cur++;
@@ -269,6 +276,7 @@
 
   // --------------------------------------------------------------- frames --
   el.dupFrame.addEventListener('click', function () {
+    if (state.frames.length >= PBDProject.maxFrames) { PBD.toast('A project can contain up to ' + PBDProject.maxFrames + ' frames'); return; }
     pushUndo();
     var copy = { pixels: frame().pixels.slice() };
     state.frames.splice(state.cur + 1, 0, copy);
@@ -422,15 +430,15 @@
   el.projFile.addEventListener('change', function () {
     var file = el.projFile.files[0]; el.projFile.value = '';
     if (!file) return;
+    if (file.size > 3 * 1024 * 1024) { PBD.toast('Project files must be smaller than 3 MB'); return; }
     PBD.readText(file).then(function (txt) {
-      var d;
-      try { d = JSON.parse(txt); } catch (e) { PBD.toast('Not a valid project file'); return; }
-      if (!d || !d.w || !d.h || !Array.isArray(d.frames) || !d.frames.length) { PBD.toast('Not a sprite project'); return; }
+        var d;
+      try { d = PBDProject.validate(JSON.parse(txt)); } catch (e) { PBD.toast(e.message || 'Not a valid project file'); return; }
       if (!confirm('Replace the current sprite with this project?')) return;
       state.w = d.w; state.h = d.h;
-      state.frames = d.frames.map(function (f) { return { pixels: f.pixels.slice() }; });
-      state.fps = d.fps || 8; el.fps.value = state.fps; el.fpsText.textContent = state.fps;
-      if (Array.isArray(d.palette) && d.palette.length) PALETTE = d.palette;
+      state.frames = d.frames;
+      state.fps = d.fps; el.fps.value = state.fps; el.fpsText.textContent = state.fps;
+      if (d.palette.length) PALETTE = d.palette;
       state.cur = 0; state.undo = []; state.redo = [];
       renderAll(); renderPalette(); save(); PBD.toast('Project loaded');
     }).catch(function () { PBD.toast('Could not read that file'); });

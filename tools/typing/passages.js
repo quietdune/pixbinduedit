@@ -14,7 +14,7 @@
       'The quick brown fox jumps over the lazy dog while the sun sets behind the quiet hills. Good typing comes from steady practice, not speed alone. Keep your wrists relaxed, look at the screen and let your fingers find the keys.' }
   ];
 
-  // Inscript layout, IS 16350 (the layout built into Windows as "Hindi Traditional").
+  // Standard Inscript keyboard layout, IS 16350.
   // Each entry: [english key, normal char, shift char]
   var inscript = [
     ['1', '1', 'ऍ'], ['2', '2', 'ॅ'], ['3', '3', '्र'], ['4', '4', 'र्'], ['5', '5', 'ज्ञ'],

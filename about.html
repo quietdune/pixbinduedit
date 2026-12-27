@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17233d">
+<link rel="manifest" href="manifest.webmanifest">
 <title>About — PixBindu Edit</title>
 <meta name="description" content="What PixBindu Edit is, what each of its five tools can do, how it is built, and its licence.">
-<meta name="theme-color" content="#6366f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/base.css">
 </head>
@@ -20,7 +21,7 @@
 <main class="wrap narrow">
   <section class="hero">
     <h1>About <span class="grad">PixBindu Edit</span></h1>
-    <p>Five small tools, each with its own name and its own colour: Chhavi (exam photos), Lekh (Hindi text), Khata (shop credit), Chalchitra (pixel art) and Akshar (typing practice). Everything runs in your browser, and nothing you do leaves your device.</p>
+    <p>Five focused tools for photo preparation, Hindi text, personal ledgers, pixel animation and typing practice. They run in your browser and process your work on your device.</p>
   </section>
 
   <section class="card">
@@ -29,10 +30,10 @@
 
     <h3>Chhavi — Exam Photo Resizer <span class="pill" style="margin-left:6px">photo</span></h3>
     <ul class="ticks">
-      <li>Eight presets from the 2026 SSC, IBPS and NTA notices, plus a <b>Custom</b> option for any width, height and KB range</li>
+      <li>Convenience presets for common exam photo types, plus a <b>Custom</b> option for any width, height and KB range</li>
       <li>Drag and zoom the photo inside the crop frame, and rotate it 90°</li>
-      <li>Automatically searches the JPEG quality to land inside the KB window</li>
-      <li>Pads a too-small file with harmless metadata so it reaches the minimum KB</li>
+      <li>Searches for a real JPEG quality setting inside the requested KB window and warns when the range cannot be reached</li>
+      <li>Checks the actual JPEG file size; it never adds fake data to force a size requirement</li>
       <li>Live preview with the exact size in KB and a green “in range” check</li>
     </ul>
 
@@ -54,7 +55,7 @@
       <li>Add customers with an optional phone number</li>
       <li>Record udhaar given and payments received, with a note and a date</li>
       <li>See what every customer owes, and the total to collect and to pay back</li>
-      <li>One-tap WhatsApp reminder with the amount already written</li>
+      <li>Create a payment reminder and share it with the device share sheet or clipboard</li>
       <li>Backup (.json), restore, and export the whole ledger as .csv</li>
     </ul>
 
@@ -83,26 +84,26 @@
   <section class="card">
     <h2>How it is built</h2>
     <ul class="ticks">
-      <li>Plain HTML, CSS and JavaScript — no framework, no build step, no dependency</li>
+      <li>Plain HTML, CSS and JavaScript — no framework, no runtime dependency or build step</li>
       <li>Every tool is one folder under <span class="mono">tools/</span> with its own page and script</li>
       <li>Shared design tokens in <span class="mono">assets/base.css</span>; one accent colour per tool</li>
       <li>A <b>Theme</b> button on every page: Auto, Light or Dark, and six theme colours</li>
-      <li>Works offline; data stays in browser storage, with export buttons for backups</li>
-      <li>Version shown in the footer of every page</li>
+      <li>Installable offline app; data stays in browser storage, with export buttons for backups</li>
+      <li>Version shown in the footer of every page, with built-in source checks and unit tests</li>
     </ul>
   </section>
 
   <section class="card">
     <h2>Accuracy notes</h2>
-    <p class="small muted">Exam photo and signature limits come from the 2026 notices of SSC, IBPS and NTA. They change every cycle, so check your own notification. NEET and JEE fix only a KB range; their pixel size is marked “suggested”. The Krutidev chart is Kruti Dev 010 — versions 011 and 055 are very close. The Inscript chart follows IS 16350, the layout Windows ships as “Hindi Traditional”.</p>
+    <p class="small muted">Photo dimensions and file-size presets are convenience starting points, not a guarantee of current exam rules. Requirements change, so compare them with the latest official notification before submitting. Some exam forms specify only a file-size range and treat pixel dimensions as suggestions. The Krutidev chart targets Kruti Dev 010; nearby versions may differ. The Hindi keyboard chart follows the Inscript layout standard.</p>
   </section>
 
   <section class="card">
-    <h2>Licence</h2>
-    <p class="small muted">PixBindu Edit is MIT licensed. The code is written for this project: the Krutidev converter, the GIF encoder and every tool's logic are original implementations. Character charts (Kruti Dev 010, Inscript IS 16350) and exam size limits are public reference data.</p>
+    <h2>Free and open source</h2>
+    <p class="small muted">PixBindu Edit is MIT licensed. There are no paid features, subscriptions, premium tiers or paid API calls. The repository describes the converter, GIF encoder and tool logic as original project implementations. Character charts and exam preset values are reference data and should be checked against current requirements.</p>
   </section>
 
-  <p class="note">Found a bug or want a change? Every tool page has its own code file, so a fix is a one-file edit.</p>
+  <p class="note">No purchase or account is needed. Export important work regularly because browser storage is local to this device and is not a cloud backup.</p>
 </main>
 
 <footer class="foot">

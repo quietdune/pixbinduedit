@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17233d">
+<link rel="manifest" href="../../manifest.webmanifest">
 <title>Khata — Udhaar Ledger — PixBindu Edit</title>
-<meta name="description" content="An offline credit ledger for a small shop: who owes what, paid marks and a ready WhatsApp reminder. Data stays in your browser.">
+<meta name="description" content="An offline credit ledger for a small shop: who owes what, paid marks and a shareable payment reminder. Data stays in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
@@ -58,7 +60,7 @@
 <main class="wrap narrow">
   <section class="hero">
     <h1>Khata <span class="tagline">Udhaar Ledger</span></h1>
-    <p>Your shop's credit book: who owes you, what they paid, and a one-tap WhatsApp reminder. Everything is saved on this device — no login, no server.</p>
+    <p>Your shop's credit book: who owes you, what they paid, and a one-tap shareable reminder. Everything is saved on this device — no login, no server.</p>
   </section>
 
   <!-- list view -->
@@ -114,7 +116,7 @@
       </div>
       <div class="row" style="margin-top:12px">
         <button id="addEntry" class="btn primary" type="button">+ Add entry</button>
-        <a id="wa" class="btn" target="_blank" rel="noopener">WhatsApp reminder</a>
+        <button id="wa" class="btn" type="button">Share reminder</button>
       </div>
     </section>
 
@@ -129,7 +131,7 @@
       <li>Add customers with an optional phone number</li>
       <li>Record udhaar given and payments received, with a note and a date</li>
       <li>See each balance and the total to collect and to pay back</li>
-      <li>One-tap WhatsApp reminder with the amount already written</li>
+      <li>One-tap Share reminder with the amount already written</li>
       <li>Backup (.json), restore, and export the ledger as .csv</li>
     </ul>
   </section>
@@ -142,7 +144,7 @@
     <div class="dlg-head"><h3 id="custDlgTitle">Add customer</h3></div>
     <div class="dlg-body">
       <label class="field"><span>Name</span><input id="fName" type="text" required maxlength="60" autocomplete="off"></label>
-      <label class="field"><span>Phone (optional, for WhatsApp)</span><input id="fPhone" type="tel" maxlength="15" inputmode="numeric" placeholder="98765 43210"></label>
+      <label class="field"><span>Phone (optional, for your records)</span><input id="fPhone" type="tel" maxlength="15" inputmode="numeric" placeholder="98765 43210"></label>
     </div>
     <div class="dlg-foot">
       <button class="btn" type="button" id="custCancel">Cancel</button>
@@ -182,6 +184,7 @@
 </footer>
 
 <script src="../../assets/app.js"></script>
+<script src="data.js"></script>
 <script src="udhaar.js"></script>
 </body>
 </html>

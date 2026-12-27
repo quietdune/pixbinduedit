@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PixBindu Edit — small tools that just work</title>
 <meta name="description" content="Five free browser tools: exam photo resizer, Krutidev to Unicode converter, udhaar ledger, pixel sprite animator and a Hindi typing test. Nothing is uploaded.">
-<meta name="theme-color" content="#6366f1">
+<meta name="theme-color" content="#17233d">
+<meta name="application-name" content="PixBindu Edit">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/base.css">
 </head>
@@ -18,19 +20,25 @@
 </header>
 
 <main class="wrap">
-  <section class="hero">
-    <h1>Small tools that <span class="grad">just work.</span></h1>
-    <p>Five free utilities that run fully inside your browser. No account, no sign-up, no server — your files and data never leave your device.</p>
+  <section class="hero home-hero">
+    <div class="home-kicker"><span class="status-dot"></span> Free · Private · Works offline</div>
+    <h1>Everyday tools.<br><span class="grad">Made for real life.</span></h1>
+    <p>छोटे-बड़े रोज़मर्रा के काम, एक ही जगह। कोई फीस नहीं, कोई अकाउंट नहीं, और आपकी फाइलें आपके डिवाइस पर ही रहती हैं।</p>
+    <div class="home-benefits"><span>Always free</span><span>No paid APIs</span><span>On-device processing</span></div>
   </section>
 
-  <div class="toolgrid">
+  <div class="tool-discovery">
+    <div><h2>Choose your tool</h2><p class="muted small">Five focused tools, ready when you need them.</p></div>
+    <label class="tool-search"><span class="sr">Search tools</span><input id="toolSearch" type="search" placeholder="Search tools…" autocomplete="off"></label>
+  </div>
+  <div class="toolgrid" id="toolGrid">
 
     <a class="toolcard t-photo" href="tools/photo/">
       <span class="ticon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3 2.5L16 12l4 4"/></svg>
       </span>
       <h2>Chhavi <span class="tagline">Exam Photo Resizer</span></h2>
-      <p>Crop and compress a photo or signature to the exact pixels and KB your exam form asks for.</p>
+      <p>Resize, crop and compress an exam photo or signature to the dimensions you need.</p>
       <span class="go">Open →</span>
     </a>
 
@@ -39,14 +47,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14"/><path d="M12 5v14"/><path d="M8 19h8"/><path d="M5 12h7"/></svg>
       </span>
       <h2>Lekh <span class="tagline">Krutidev to Unicode</span></h2>
-      <p>Turn old Krutidev Hindi text into clean Unicode, and fix broken matras in text copied from a PDF.</p>
+      <p>Convert legacy Hindi text to Unicode and repair copied Devanagari text.</p>
       <span class="go">Open →</span>
     </a>
 
     <a class="toolcard t-udhaar" href="tools/udhaar/">
       <span class="ticon" aria-hidden="true">₹</span>
       <h2>Khata <span class="tagline">Udhaar Ledger</span></h2>
-      <p>A shopkeeper's credit book: who owes what, paid marks and a ready WhatsApp reminder.</p>
+      <p>Track customer balances, payments and shareable payment reminders.</p>
       <span class="go">Open →</span>
     </a>
 
@@ -55,7 +63,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       </span>
       <h2>Chalchitra <span class="tagline">Sprite Animator</span></h2>
-      <p>Draw pixel art frame by frame and export an animated GIF or a sprite sheet.</p>
+      <p>Draw pixel art, build frame animations and export your creations.</p>
       <span class="go">Open →</span>
     </a>
 
@@ -71,15 +79,15 @@
   </div>
 
   <section class="about" id="about">
-    <h2>About PixBindu Edit</h2>
-    <p>PixBindu Edit is a small set of everyday tools for people in India — exam applicants, Hindi typists, shopkeepers and students. Everything is written from scratch for this project: plain HTML, CSS and JavaScript with no framework, no tracker and no server. Open any tool and it keeps working with the network switched off.</p>
-    <p>Each tool has its own name, its own colour and its own page. Use the <b>Theme</b> button in the top bar to switch between Auto, Light and Dark, or to pick a colour for the whole site. Data you save stays in this browser only, and every tool has an export button for backups.</p>
+    <h2>Your tools. Your device. No fees.</h2>
+    <p>PixBindu Edit is an independent collection of practical tools for everyday work. It is built with original project code using browser-native technologies. No account, subscription, paid AI service or tracking is required.</p>
+    <p>Your photos, text, drawings and ledger stay on your device. Use the appearance control to choose a light or dark look and a colour you like. Export important work as a file so you can keep your own backup.</p>
     <div class="facts">
-      <span class="pill">5 tools</span>
+      <span class="pill">5 free tools</span>
       <span class="pill">Light · Dark · Auto</span>
-      <span class="pill">No build step</span>
-      <span class="pill">No accounts</span>
-      <span class="pill">MIT licensed</span>
+      <span class="pill">No paid APIs</span>
+      <span class="pill">No account</span>
+      <span class="pill">Open source</span>
       <a class="pill" href="about.html">Read more →</a>
     </div>
   </section>

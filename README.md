@@ -1,78 +1,72 @@
 # PixBindu Edit
 
-Five small browser tools that work offline. No build step, no framework, no server — plain HTML, CSS and JavaScript that runs straight from GitHub Pages or Cloudflare Pages.
+PixBindu Edit is a free collection of five practical browser tools. It is built with plain HTML, CSS and JavaScript: no framework, no runtime package dependencies, no paid API, no account, no subscription and no premium tier.
+
+The tools process files and text on the user's device. Saved records stay in browser storage until the user exports or clears them. The site can be installed as a small application and its pages are cached for offline use after the first successful visit.
 
 | Tool | What it does |
 | --- | --- |
-| **Chhavi** — [Exam Photo Resizer](tools/photo/) | Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. |
-| **Lekh** — [Krutidev to Unicode](tools/lekh/) | Convert Krutidev (legacy Hindi font) text to Unicode, and repair Hindi text copied out of a PDF. |
-| **Khata** — [Udhaar Ledger](tools/udhaar/) | A shopkeeper's credit book: who owes what, payments, and a WhatsApp reminder. |
-| **Chalchitra** — [Sprite Animator](tools/sprite/) | Draw pixel art frame by frame, play it, export an animated GIF or a sprite sheet. |
-| **Akshar** — [Hindi Typing Test](tools/typing/) | Timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript key chart. |
+| **Chhavi** — Exam Photo Resizer | Crop, resize and compress a photo or signature to a selected pixel size and file-size range. |
+| **Lekh** — Hindi Text Tools | Convert Krutidev 010 text to Unicode and repair common copied-text issues. |
+| **Khata** — Personal Ledger | Track customers, credit, payments and balances; export or restore records. |
+| **Chalchitra** — Sprite Animator | Draw pixel art, animate frames and export GIF or PNG files. |
+| **Akshar** — Hindi Typing Practice | Practise Devanagari typing with live speed, accuracy and a keyboard reference. |
 
-Every tool keeps its data on the device (browser storage only). Nothing is uploaded anywhere.
-An [About page](about.html) lists what each tool can do and how the site is built.
+## Run locally
 
-## Run it locally
-
-Open `index.html` in any modern browser — that is all. Nothing to install.
+Open `index.html` in a modern browser. The core tools do not need a server or build step. Offline installation and service-worker caching are enabled when the project is served from `http://localhost` or a secure website.
 
 ## Deploy
 
-- **Cloudflare Pages** — connected to this repo, branch `main`, no build command, output folder `/`.
-- **GitHub Pages** — Settings → Pages → Source: Deploy from a branch → `main`, folder `/ (root)`.
+Publish the repository root as a static website. There is no build command and no dependency installation required for the website itself. Keep the folder structure unchanged so the relative links and offline worker continue to work.
 
-## Repository layout
+## Project structure
 
-```
-index.html                  home page: five tool cards + About section
-about.html                  what each tool can do, how it is built, licence
-assets/base.css             design system: tokens, one accent colour per tool, components
-assets/app.js               shared helpers (PBD.*): storage, download, toast, money format, build stamp
-tools/photo/index.html      Exam Photo Resizer page + styles
-tools/photo/photo.js        crop/zoom stage, JPEG quality search, KB padding
-tools/lekh/index.html       Lekh page
-tools/lekh/lekh.js          UI logic + Unicode fixer (fixPreI)
-tools/lekh/krutidev.js      Krutidev 010 → Unicode engine (own implementation)
-tools/udhaar/index.html     Udhaar Ledger page
-tools/udhaar/udhaar.js      customers, entries, balances, backup/restore
-tools/sprite/index.html     Sprite Animator page
-tools/sprite/sprite.js      drawing, frames, playback, exports
-tools/sprite/gif.js         animated GIF encoder (LZW) — own implementation
-tools/typing/index.html     Hindi Typing Test page
-tools/typing/passages.js    passages + Inscript keyboard data
-tools/typing/typing.js      timer, scoring, result
+```text
+index.html                  home page, tool search and tool cards
+about.html                  feature, privacy and licence information
+manifest.webmanifest        installable-app metadata
+sw.js                       offline cache and navigation fallback
+icons/                      original app icons
+assets/base.css              shared design system and responsive themes
+assets/app.js                storage, downloads, theme, install and shared helpers
+tools/photo/                 exam image crop and compression
+tools/lekh/                 Hindi conversion and text repair
+tools/udhaar/                customer ledger, import validation and exports
+tools/sprite/                pixel drawing, animation, GIF and project validation
+tools/typing/                typing passages, timer, scoring and keyboard chart
+test/                        dependency-free unit tests
+scripts/                     project integrity checks
 ```
 
-## Theme and colour
+## Test and check
 
-Every page has a **Theme** button in the top bar (added by `assets/app.js`): Auto, Light or Dark, plus six theme colours. The choice is saved in this browser under `pbd.theme` and `pbd.accent`; "Tool colour" keeps each tool's own accent from `body[data-tool]` in `assets/base.css`.
+Node.js is needed only for the optional source checks; it is not needed to run the site.
 
-## Editing it later
+```sh
+npm test
+npm run check
+```
 
-- **Change the look** — edit the tokens at the top of `assets/base.css` (`--accent`, `--accent-2`, `--radius`, …). Each tool's colour is set by `body[data-tool="…"]` in the same file. Dark mode is automatic via `prefers-color-scheme`.
-- **Add a tool** — copy any `tools/<name>/` folder, change its text, add a card in `index.html`. Keep the `../../assets/base.css` and `../../assets/app.js` links and give the body a `data-tool` value.
-- **Add an exam preset** — `tools/photo/photo.js` → the `PRESETS` array at the top (`w`, `h`, `min`, `max` in px/KB).
-- **Add a typing passage** — `tools/typing/passages.js` → the `passages` array.
-- **Change the build stamp** — `assets/app.js` → `BUILD`. It shows in the footer of every page, so you can tell whether the browser has a stale copy.
-- **Storage keys** — `pbd.udhaar.v1` (ledger), `pbd.sprite.v1` (sprite project), `pbd.typing.best` (best score). Changing the shape of saved data? Bump the `v1` suffix so old data is ignored instead of breaking.
+The tests cover representative Krutidev conversion, unknown-character reporting, sprite project validation, typing score calculation and GIF stream output. The integrity check verifies JavaScript syntax, duplicate HTML IDs, local script/style/manifest references and manifest JSON.
 
-## How the Krutidev converter works
+## Themes and accessibility
 
-`tools/lekh/krutidev.js` is written for this project and has three steps:
+Every page shares a responsive design system. The appearance panel supports Auto, Light and Dark modes and six accent choices. Controls have visible keyboard focus states, touch-friendly sizing and reduced-motion handling. The home page includes tool search.
 
-1. **tokenise** — reads the legacy codes into typed tokens (longest code first), from the Kruti Dev 010 character chart.
-2. **assemble** — walks the tokens and builds Devanagari clusters. This is where the four order quirks of Kruti Dev are handled: `ि` is typed before its letter, reph (र्) is typed after the syllable, `्र` and `्य` are typed after the letter, and the nukta comes after the letter.
-3. **tidy** — repairs the slips common in old documents (doubled reph, `ाे` → `ो`, …).
+## Local data and backups
 
-Public API: `KrutiDev.convert(text, opts)`, `KrutiDev.analyze(text, opts)` → `{ text, unmapped }`.
+- Ledger data: `pbd.udhaar.v1`.
+- Sprite project: `pbd.sprite.v1`.
+- Best typing score: `pbd.typing.best`.
+- Theme and accent: `pbd.theme` and `pbd.accent`.
 
-## Accuracy notes
+Browser storage is local to the current browser profile and is not a cross-device backup. Export important records and projects regularly. The ledger restore flow validates imported records; the sprite editor validates dimensions, frame count and colours before loading a project.
 
-- Exam photo/signature limits are from the 2026 notices of SSC, IBPS and NTA. They change every cycle — always check your own notification. NEET/JEE fix only a KB range, so their pixel size is marked "suggested".
-- The Krutidev mapping follows the public Kruti Dev 010 character chart. Versions 011 and 055 are very close; test a word or two if your document uses another version.
-- The Inscript chart follows IS 16350 (the Windows "Hindi Traditional" layout).
+## Original implementation notes
+
+The project does not ship a runtime dependency on an external editor, conversion service, database service or AI endpoint. The Krutidev converter and GIF encoder are included as project source files. Reference charts and exam requirement presets are factual reference data; exam notices can change, so users must confirm the latest notice before submitting a photo.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). All code is written for this project.
+MIT — see [LICENSE](LICENSE). The copyright and licence notice must remain with redistributed copies or substantial portions of the project.

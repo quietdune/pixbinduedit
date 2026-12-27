@@ -12,8 +12,19 @@
   };
 
   var BEST_KEY = 'pbd.typing.best';
-  var run = { active: false, startedAt: 0, endsAt: 0, timer: null, target: '', durationSec: 120 };
+  var run = { active: false, startedAt: 0, endedAt: null, timer: null, target: '', durationSec: 120 };
   var spans = [];
+
+  // Treat a visible Devanagari cluster (base + matras/marks) as one character.
+  // This keeps scoring readable for Hindi and other combining-script input.
+  function charsOf(value) {
+    var text = String(value || '').normalize('NFC');
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      var segmenter = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+      return Array.from(segmenter.segment(text), function (part) { return part.segment; });
+    }
+    return Array.from(text);
+  }
 
   // -------------------------------------------------------------- setup --
   PBDTyping.passages.forEach(function (p) {
@@ -41,7 +52,7 @@
     run.target = currentPassage().text;
     el.text.innerHTML = '';
     spans = [];
-    Array.from(run.target).forEach(function (ch) {
+    charsOf(run.target).forEach(function (ch) {
       var s = document.createElement('span');
       s.textContent = ch;
       s.className = 'todo';
@@ -52,8 +63,8 @@
 
   // ------------------------------------------------------------- scoring --
   function compare() {
-    var typed = Array.from(el.typed.value);
-    var target = Array.from(run.target);
+    var typed = charsOf(el.typed.value);
+    var target = charsOf(run.target);
     var correct = 0;
     for (var i = 0; i < typed.length && i < target.length; i++) if (typed[i] === target[i]) correct++;
     return { typed: typed, target: target, correct: correct, wrong: typed.length - correct };
@@ -72,18 +83,14 @@
   }
 
   function elapsedSec() {
-    if (!run.active) return 0;
-    return Math.min(run.durationSec, (Date.now() - run.startedAt) / 1000);
+    if (!run.startedAt) return 0;
+    var end = run.active ? Date.now() : (run.endedAt || run.startedAt);
+    return Math.min(run.durationSec, Math.max(0, (end - run.startedAt) / 1000));
   }
 
   function stats() {
     var c = compare();
-    var sec = elapsedSec();
-    var mins = Math.max(sec / 60, 1 / 60);
-    var wpm = c.correct / 5 / mins;
-    var cpm = c.correct / mins;
-    var acc = c.typed.length ? (c.correct / c.typed.length) * 100 : 100;
-    return { correct: c.correct, wrong: c.wrong, typedLen: c.typed.length, sec: sec, wpm: wpm, cpm: cpm, acc: acc };
+    return PBDTypingMetrics.calculate(c.correct, c.wrong, c.typed.length, elapsedSec());
   }
 
   function fmtTime(sec) {
@@ -103,7 +110,7 @@
 
   // --------------------------------------------------------- start / end --
   function startRun() {
-    if (el.passage.value === '__own' && currentPassage().text.length < 20) {
+    if (el.passage.value === '__own' && charsOf(currentPassage().text).length < 20) {
       PBD.toast('Write at least 20 characters in your own passage');
       return;
     }
@@ -115,7 +122,7 @@
     el.result.classList.add('hidden');
     run.active = true;
     run.startedAt = Date.now();
-    run.endsAt = run.startedAt + run.durationSec * 1000;
+    run.endedAt = null;
     clearInterval(run.timer);
     run.timer = setInterval(tick, 200);
     tick();
@@ -125,6 +132,7 @@
 
   function finish() {
     if (!run.active) return;
+    run.endedAt = Date.now();
     run.active = false;
     clearInterval(run.timer);
     run.timer = null;
@@ -155,6 +163,8 @@
   el.start.addEventListener('click', startRun);
   el.reset.addEventListener('click', function () {
     run.active = false;
+    run.endedAt = null;
+    run.startedAt = 0;
     clearInterval(run.timer); run.timer = null;
     el.typed.disabled = true;
     el.typed.value = '';

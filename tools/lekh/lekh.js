@@ -1,5 +1,4 @@
-/* Lekh — Krutidev to Unicode converter and Unicode text fixer.
-   The Krutidev mapping engine lives in krutidev.js (MIT, TextEase). */
+/* Lekh — original Krutidev-to-Unicode converter and Unicode text repair tool. */
 (function () {
   'use strict';
   var $ = PBD.$;

@@ -55,11 +55,29 @@
   }
 
   function encode(opts) {
-    var w = opts.width, h = opts.height;
+    if (!opts || typeof opts !== 'object') throw new Error('GIF options are required');
+    var w = Number(opts.width), h = Number(opts.height);
+    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 65535 || h > 65535) {
+      throw new Error('GIF width and height must be between 1 and 65,535 pixels');
+    }
     var palette = opts.palette;                 // [[r,g,b], ...], index 0 = transparent
     var frames = opts.frames;                    // [Uint8Array]
-    var delay = Math.max(2, Math.round((opts.delay || 100) / 10)); // in 1/100 s
-    var loops = opts.loop == null ? 0 : opts.loop;
+    if (!Array.isArray(palette) || palette.length < 1 || palette.length > 256) throw new Error('A GIF palette must contain 1–256 colours');
+    if (!Array.isArray(frames) || frames.length < 1 || frames.length > 256) throw new Error('A GIF must contain 1–256 frames');
+    var expectedPixels = w * h;
+    frames.forEach(function (frame) {
+      if (!frame || frame.length !== expectedPixels) throw new Error('A GIF frame has an invalid pixel count');
+      for (var i = 0; i < frame.length; i++) {
+        if (!Number.isInteger(frame[i]) || frame[i] < 0 || frame[i] >= palette.length) throw new Error('A GIF frame contains an invalid palette index');
+      }
+    });
+    palette.forEach(function (colour) {
+      if (!Array.isArray(colour) || colour.length < 3 || colour.slice(0, 3).some(function (v) { return !Number.isInteger(v) || v < 0 || v > 255; })) {
+        throw new Error('A GIF palette contains an invalid colour');
+      }
+    });
+    var delay = Math.max(2, Math.min(65535, Math.round((opts.delay || 100) / 10))); // in 1/100 s
+    var loops = opts.loop == null ? 0 : Math.max(0, Math.min(65535, Math.round(Number(opts.loop) || 0)));
 
     var bits = 1;
     while ((1 << bits) < palette.length) bits++;

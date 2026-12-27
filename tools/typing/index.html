@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17233d">
+<link rel="manifest" href="../../manifest.webmanifest">
 <title>Akshar — Hindi Typing Test — PixBindu Edit</title>
 <meta name="description" content="A timed Devanagari typing test with live WPM, CPM, accuracy and the Inscript keyboard chart. Runs fully in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -120,9 +122,9 @@
 
   <section class="card">
     <details>
-      <summary>Inscript keyboard chart (Windows: Hindi Traditional)</summary>
+      <summary>Hindi keyboard layout chart (Inscript)</summary>
       <div id="kbd" class="kbd" style="margin-top:12px"></div>
-      <p class="kbdnote">Each key shows the English key (top), the character it types (large) and the Shift character (small). Type the consonant first, then the matra — K then F gives कि. On Android, add Hindi in Gboard or enable the Inscript layout. Turn on the on-screen keyboard in your OS settings to see the keys.</p>
+      <p class="kbdnote">Each key shows the English key (top), the character it types (large) and the Shift character (small). Type the consonant first, then the matra — K then F gives कि. On a phone or computer, enable a Hindi Inscript keyboard layout in the keyboard settings. Use the on-screen keyboard option on your device to see the keys.</p>
     </details>
   </section>
   <section class="card">
@@ -147,6 +149,7 @@
 
 <script src="../../assets/app.js"></script>
 <script src="passages.js"></script>
+<script src="metrics.js"></script>
 <script src="typing.js"></script>
 </body>
 </html>

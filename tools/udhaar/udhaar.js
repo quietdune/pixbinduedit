@@ -120,17 +120,11 @@
     el.dBalNote.textContent = b > 0 ? 'owes you' : (b < 0 ? 'you owe them' : 'all settled');
     el.dBalNote.className = 'small muted';
 
-    // WhatsApp reminder link
-    var phone = (c.phone || '').replace(/\D/g, '');
-    if (phone.length === 10) phone = '91' + phone;
-    if (phone && b > 0) {
-      var msg = 'Namaste ' + c.name + ', aapka ' + PBD.money(b) + ' udhaar baaki hai. Kripya payment kar dein. Dhanyavaad.';
-      el.wa.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
-      el.wa.classList.remove('hidden');
-    } else {
-      el.wa.classList.add('hidden');
-      el.wa.removeAttribute('href');
-    }
+    // Create a shareable reminder without depending on any third-party service.
+    var reminder = 'Namaste ' + c.name + ', aapka ' + PBD.money(b) +
+      ' udhaar baaki hai. Kripya suvidha ke anusaar payment kar dein. Dhanyavaad.';
+    el.wa.dataset.message = reminder;
+    el.wa.classList.toggle('hidden', b <= 0);
 
     el.entries.innerHTML = '';
     if (!c.entries.length) {
@@ -261,38 +255,47 @@
         rows.push([c.name, c.phone || '', e.date, e.type === 'gave' ? 'Gave udhaar' : 'Got payment', e.amount, e.note || '']);
       });
     });
-    var csv = rows.map(function (r) {
-      return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
-    }).join('\r\n');
+    var csv = rows.map(function (r) { return r.map(PBDLedgerData.csvCell).join(','); }).join('\r\n');
     PBD.download(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }),
       'udhaar-ledger-' + PBD.today() + '.csv');
     PBD.toast('CSV saved');
   });
+
+  function normalizeBackup(data) {
+    return PBDLedgerData.normalizeBackup(data, PBD.uid, PBD.today);
+  }
 
   el.importBtn.addEventListener('click', function () { el.importFile.click(); });
   el.importFile.addEventListener('change', function () {
     var f = el.importFile.files[0];
     el.importFile.value = '';
     if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { PBD.toast('Backup must be smaller than 5 MB'); return; }
     PBD.readText(f).then(function (txt) {
-      var data;
-      try { data = JSON.parse(txt); } catch (e) { PBD.toast('That file is not a valid backup'); return; }
-      if (!data || !Array.isArray(data.customers)) { PBD.toast('That file is not an udhaar backup'); return; }
-      if (!confirm('Replace the current ledger with ' + data.customers.length + ' customers from this backup?')) return;
-      db = { customers: data.customers.map(function (c) {
-        return {
-          id: c.id || PBD.uid(), name: String(c.name || 'Unnamed'), phone: String(c.phone || ''),
-          entries: Array.isArray(c.entries) ? c.entries.map(function (e) {
-            return { id: e.id || PBD.uid(), amount: +e.amount || 0, type: e.type === 'got' ? 'got' : 'gave',
-                     note: String(e.note || ''), date: e.date || PBD.today() };
-          }) : []
-        };
-      }) };
+      var restored;
+      try { restored = normalizeBackup(JSON.parse(txt)); }
+      catch (e) { PBD.toast(e.message || 'That file is not a valid backup'); return; }
+      if (!confirm('Replace the current ledger with ' + restored.customers.length + ' customers from this backup?')) return;
+      db = restored;
       save(); closeDetail(); renderList(); PBD.toast('Backup restored');
     }).catch(function () { PBD.toast('Could not read that file'); });
   });
 
+  el.wa.addEventListener('click', function () {
+    var message = el.wa.dataset.message || '';
+    if (!message) return;
+    if (navigator.share) {
+      navigator.share({ text: message }).then(function () { PBD.toast('Reminder shared'); })
+        .catch(function (err) { if (err && err.name !== 'AbortError') PBD.toast('Could not share the reminder'); });
+    } else {
+      PBD.copy(message).then(function (ok) {
+        PBD.toast(ok ? 'Reminder copied — paste it into your message' : 'Select and copy the reminder manually');
+      });
+    }
+  });
+
   el.loadSample.addEventListener('click', function () {
+    if (db.customers.length && !confirm('Replace your current ledger with sample data? Export a backup first if you need it.')) return;
     db = { customers: [
       { id: PBD.uid(), name: 'Ramesh Kirana', phone: '9876543210', entries: [
         { id: PBD.uid(), amount: 500, type: 'gave', note: '2 kg atta, 1 kg dal', date: PBD.today() },

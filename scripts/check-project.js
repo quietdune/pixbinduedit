@@ -1,0 +1,76 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const root = path.resolve(__dirname, '..');
+const failures = [];
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+function report(ok, message) {
+  console.log((ok ? '✓ ' : '✗ ') + message);
+  if (!ok) failures.push(message);
+}
+
+const files = walk(root);
+const jsFiles = files.filter((file) => file.endsWith('.js'));
+for (const file of jsFiles) {
+  try {
+    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+    report(true, 'JavaScript syntax: ' + path.relative(root, file));
+  } catch (error) {
+    report(false, 'JavaScript syntax: ' + path.relative(root, file));
+  }
+}
+
+const htmlFiles = files.filter((file) => file.endsWith('.html'));
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(file, 'utf8');
+  report(/<html\b[^>]*\blang=[\"'][^\"']+[\"']/i.test(source), 'HTML language declared: ' + path.relative(root, file));
+  const ids = Array.from(source.matchAll(/\bid=["']([^"']+)["']/g), (match) => match[1]);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  report(duplicates.length === 0, 'Unique HTML ids: ' + path.relative(root, file));
+
+  const assets = Array.from(source.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css|webmanifest)(?:[?#][^"']*)?)["']/g), (match) => match[1]);
+  for (const asset of assets) {
+    const clean = asset.split(/[?#]/)[0];
+    const resolved = path.resolve(path.dirname(file), clean);
+    report(fs.existsSync(resolved), 'Local asset ' + asset + ' in ' + path.relative(root, file));
+  }
+}
+
+try {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  report(true, 'Web app manifest is valid JSON');
+  for (const icon of manifest.icons || []) {
+    report(fs.existsSync(path.resolve(root, icon.src)), 'Manifest icon exists: ' + icon.src);
+  }
+} catch (error) {
+  report(false, 'Web app manifest is valid JSON');
+}
+
+try {
+  JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  report(true, 'Package metadata is valid JSON');
+} catch (error) {
+  report(false, 'Package metadata is valid JSON');
+}
+
+const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const precache = Array.from(worker.matchAll(/'\.\/([^']+)'/g), (match) => match[1]);
+for (const item of precache) {
+  if (item.endsWith('/')) continue;
+  report(fs.existsSync(path.resolve(root, item)), 'Offline asset exists: ' + item);
+}
+
+if (failures.length) {
+  console.error('\n' + failures.length + ' project check(s) failed.');
+  process.exitCode = 1;
+} else {
+  console.log('\nAll project checks passed.');
+}

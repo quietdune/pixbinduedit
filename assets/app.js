@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v2.1.0 · 27 Dec 2026';
+  var BUILD = 'v3.0.0 · 27 Dec 2026';
 
   var PBD = {};
 
@@ -187,6 +187,71 @@
     }
   };
 
+
+  // Search the home-page tools by their visible names and descriptions.
+  function setupToolSearch() {
+    var input = document.getElementById('toolSearch');
+    var grid = document.getElementById('toolGrid');
+    if (!input || !grid) return;
+    var cards = PBD.$$('.toolcard', grid);
+    input.addEventListener('input', function () {
+      var query = input.value.trim().toLocaleLowerCase();
+      cards.forEach(function (card) {
+        card.hidden = !!query && card.textContent.toLocaleLowerCase().indexOf(query) < 0;
+      });
+      var empty = document.getElementById('noToolResults');
+      if (!empty && grid.parentNode) {
+        empty = document.createElement('p');
+        empty.id = 'noToolResults'; empty.className = 'small muted';
+        empty.textContent = 'No matching tools. Try another search.';
+        empty.hidden = true;
+        grid.parentNode.insertBefore(empty, grid.nextSibling);
+      }
+      if (empty) empty.hidden = cards.some(function (card) { return !card.hidden; });
+    });
+  }
+
+  // Offer install only when the browser says that installation is available.
+  var installPrompt = null;
+  function setupInstall(topbar) {
+    if (!topbar || document.getElementById('pbdInstallBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'pbdInstallBtn'; btn.type = 'button';
+    btn.className = 'btn sm install-btn'; btn.textContent = 'Install app';
+    btn.hidden = true;
+    topbar.appendChild(btn);
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      installPrompt = event;
+      btn.hidden = false;
+    });
+    window.addEventListener('appinstalled', function () {
+      installPrompt = null; btn.hidden = true;
+      PBD.toast('PixBindu Edit installed');
+    });
+    btn.addEventListener('click', function () {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      installPrompt.userChoice.then(function () {
+        installPrompt = null; btn.hidden = true;
+      }).catch(function () { installPrompt = null; btn.hidden = true; });
+    });
+  }
+
+  // Resolve the site root from this shared script so nested tool pages also
+  // register the correct worker when hosted below a project sub-path.
+  function registerOfflineWorker() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    var script = Array.prototype.slice.call(document.scripts).filter(function (item) {
+      return /assets\/app\.js(?:$|[?#])/.test(item.src);
+    })[0];
+    if (!script) return;
+    var root = new URL('../', script.src);
+    navigator.serviceWorker.register(new URL('sw.js', root).toString(), { scope: root.pathname })
+      .catch(function (err) { console.warn('Offline support could not be enabled:', err); });
+  }
+
   // The Theme button + panel are added to every page from here, so a page only
   // needs the shared stylesheet and this script.
   function buildThemePanel() {
@@ -249,6 +314,9 @@
     PBD.theme.apply();
     buildThemePanel();
     PBD.theme.sync();
+    setupToolSearch();
+    setupInstall(document.querySelector('.topbar'));
+    registerOfflineWorker();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
