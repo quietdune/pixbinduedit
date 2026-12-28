@@ -22,10 +22,12 @@
     dlgCustomer: $('#dlgCustomer'), formCustomer: $('#formCustomer'), custDlgTitle: $('#custDlgTitle'),
     fName: $('#fName'), fPhone: $('#fPhone'), custCancel: $('#custCancel'),
     dlgEntry: $('#dlgEntry'), formEntry: $('#formEntry'), entryType: $('#entryType'), entryDlgTitle: $('#entryDlgTitle'), entrySave: $('#entrySave'),
-    fAmount: $('#fAmount'), fNote: $('#fNote'), fDate: $('#fDate'), entryCancel: $('#entryCancel')
+    fAmount: $('#fAmount'), fNote: $('#fNote'), fDate: $('#fDate'), entryCancel: $('#entryCancel'),
+    importCsvBtn: $('#importCsvBtn'), csvFile: $('#csvFile'), storageNote: $('#storageNote'),
+    dlgCsv: $('#dlgCsv'), csvSummary: $('#csvSummary'), csvPreview: $('#csvPreview'), csvCancel: $('#csvCancel'), csvConfirm: $('#csvConfirm')
   };
 
-  function save() { PBD.store.set(KEY, db); }
+  function save() { PBD.store.set(KEY, db); updateStorageNote(); }
   function byId(id) { return db.customers.filter(function (c) { return c.id === id; })[0] || null; }
   function balance(c) {
     return c.entries.reduce(function (s, e) { return s + (e.type === 'gave' ? e.amount : -e.amount); }, 0);
@@ -308,6 +310,80 @@
     }).catch(function () { PBD.toast('Could not read that file'); });
   });
 
+  // ------------------------------------------------------ CSV import --
+  var csvPending = null;
+
+  function updateStorageNote() {
+    if (!el.storageNote) return;
+    var bytes = PBD.store.usage ? PBD.store.usage() : 0;
+    var kb = bytes / 1024;
+    if (kb >= 4096) {
+      el.storageNote.textContent = 'Browser storage is nearly full (' + kb.toFixed(0) + ' KB used). Export a backup, then clear old data.';
+      el.storageNote.className = 'small warn';
+    } else {
+      el.storageNote.textContent = 'Local data: ' + kb.toFixed(1) + ' KB of about 5 MB this browser usually allows.';
+      el.storageNote.className = 'small muted';
+    }
+  }
+
+  function previewCsv(result) {
+    el.csvSummary.textContent = result.total + ' rows read · ' + result.customers.length + ' customers · ' +
+      result.skipped + ' skipped';
+    el.csvPreview.innerHTML = '';
+    var table = document.createElement('table');
+    var head = document.createElement('thead');
+    var hr = document.createElement('tr');
+    ['Customer', 'Date', 'Type', 'Amount', 'Note'].forEach(function (h) {
+      var th = document.createElement('th'); th.textContent = h; hr.appendChild(th);
+    });
+    head.appendChild(hr); table.appendChild(head);
+    var body = document.createElement('tbody');
+    var shown = 0;
+    result.customers.forEach(function (c) {
+      c.entries.forEach(function (e) {
+        if (shown >= 40) return;
+        shown++;
+        var tr = document.createElement('tr');
+        [c.name, PBD.prettyDate(e.date), e.type === 'gave' ? 'Gave' : 'Got', PBD.money(e.amount), e.note || '']
+          .forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+    });
+    table.appendChild(body);
+    el.csvPreview.appendChild(table);
+    el.csvConfirm.disabled = result.customers.length === 0;
+  }
+
+  el.importCsvBtn.addEventListener('click', function () { el.csvFile.click(); });
+  el.csvFile.addEventListener('change', function () {
+    var f = el.csvFile.files[0];
+    el.csvFile.value = '';
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { PBD.toast('CSV file must be smaller than 5 MB'); return; }
+    PBD.readText(f).then(function (txt) {
+      var result;
+      try { result = PBDLedgerData.normalizeCsvImport(txt, PBD.uid, PBD.today); }
+      catch (e) { PBD.toast(e.message || 'That file is not a valid CSV'); return; }
+      csvPending = result;
+      previewCsv(result);
+      el.dlgCsv.showModal();
+    }).catch(function () { PBD.toast('Could not read that file'); });
+  });
+  el.csvCancel.addEventListener('click', function () { csvPending = null; el.dlgCsv.close(); });
+  el.csvConfirm.addEventListener('click', function () {
+    if (!csvPending) return;
+    csvPending.customers.forEach(function (c) {
+      var existing = db.customers.filter(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })[0];
+      if (existing) c.entries.forEach(function (e) { existing.entries.push(e); });
+      else db.customers.push(c);
+    });
+    var added = csvPending.customers.reduce(function (n, c) { return n + c.entries.length; }, 0);
+    csvPending = null;
+    el.dlgCsv.close();
+    save(); renderList();
+    PBD.toast('Imported ' + added + ' entries');
+  });
+
   el.wa.addEventListener('click', function () {
     var message = el.wa.dataset.message || '';
     if (!message) return;
@@ -350,4 +426,5 @@
 
   // ---------------------------------------------------------------- start --
   renderList();
+  updateStorageNote();
 })();

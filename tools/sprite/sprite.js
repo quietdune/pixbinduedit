@@ -18,7 +18,9 @@
     preview: $('#preview'), playBtn: $('#playBtn'), fps: $('#fps'), fpsText: $('#fpsText'),
     expGif: $('#expGif'), expSheet: $('#expSheet'), expPng: $('#expPng'),
     saveProj: $('#saveProj'), loadProj: $('#loadProj'), projFile: $('#projFile'),
-    size: $('#size'), newAll: $('#newAll'), undo: $('#undo'), redo: $('#redo')
+    size: $('#size'), newAll: $('#newAll'), undo: $('#undo'), redo: $('#redo'),
+    frameDelay: $('#frameDelay'), frameInfo: $('#frameInfo'),
+    importFrame: $('#importFrame'), frameFile: $('#frameFile')
   };
 
   var state = {
@@ -67,7 +69,7 @@
 
   // ---------------------------------------------------------------- undo --
   function snapshot() {
-    return state.frames.map(function (f) { return f.pixels.slice(); });
+    return state.frames.map(function (f) { return { pixels: f.pixels.slice(), delay: f.delay }; });
   }
   function pushUndo() {
     state.undo.push(snapshot());
@@ -75,7 +77,11 @@
     state.redo = [];
   }
   function restore(snap) {
-    state.frames = snap.map(function (p) { return { pixels: p.slice() }; });
+    state.frames = snap.map(function (f) {
+      var frame = { pixels: f.pixels.slice() };
+      if (f.delay) frame.delay = f.delay;
+      return frame;
+    });
     if (state.cur >= state.frames.length) state.cur = state.frames.length - 1;
     renderAll();
   }
@@ -105,6 +111,11 @@
   // ------------------------------------------------------------- drawing --
   function frame() { return state.frames[state.cur]; }
   function idx(x, y) { return y * state.w + x; }
+  // A frame can carry its own time in ms; otherwise the speed slider (fps) is used.
+  function frameDelay(i) {
+    var f = state.frames[i];
+    return (f && f.delay) ? f.delay : Math.round(1000 / state.fps);
+  }
 
   function drawArt() {
     var c = el.art;
@@ -145,7 +156,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'frm';
       b.setAttribute('aria-pressed', i === state.cur ? 'true' : 'false');
-      b.title = 'Frame ' + (i + 1);
+      b.title = 'Frame ' + (i + 1) + ' · ' + frameDelay(i) + ' ms';
       var c = document.createElement('canvas');
       c.width = state.w; c.height = state.h;
       var ctx = c.getContext('2d');
@@ -154,6 +165,10 @@
       }
       var n = document.createElement('span'); n.className = 'num'; n.textContent = String(i + 1);
       b.appendChild(c); b.appendChild(n);
+      if (f.delay) {
+        var ms = document.createElement('span'); ms.className = 'ms'; ms.textContent = f.delay + 'ms';
+        b.appendChild(ms);
+      }
       b.addEventListener('click', function () { state.cur = i; renderAll(); });
       el.frames.appendChild(b);
     });
@@ -199,6 +214,9 @@
   function renderAll() {
     drawArt(); drawGrid(); renderFrames(); renderPreview();
     el.size.value = String(state.w);
+    var cur = frame();
+    el.frameDelay.value = cur && cur.delay ? String(cur.delay) : '0';
+    el.frameInfo.textContent = 'Frame ' + (state.cur + 1) + ' of ' + state.frames.length + ' · ' + frameDelay(state.cur) + ' ms';
   }
 
   // -------------------------------------------------------------- pointer --
@@ -339,18 +357,20 @@
     state.playing = true; playIndex = 0;
     el.playBtn.textContent = 'Stop';
     el.board.classList.add('playing');
+    clearTimeout(playTimer);
     var step = function () {
+      if (!state.playing) return;
       state.previewIndex = playIndex % state.frames.length;
       renderPreview();
+      var wait = frameDelay(state.previewIndex);
       playIndex++;
+      playTimer = setTimeout(step, wait);
     };
     step();
-    clearInterval(playTimer);
-    playTimer = setInterval(step, Math.round(1000 / state.fps));
   }
   function stopPlay() {
     state.playing = false; state.previewIndex = null;
-    clearInterval(playTimer); playTimer = null;
+    clearTimeout(playTimer); playTimer = null;
     el.playBtn.textContent = 'Play';
     el.board.classList.remove('playing');
     renderPreview();
@@ -360,7 +380,20 @@
     state.fps = +el.fps.value;
     el.fpsText.textContent = state.fps;
     if (state.playing) startPlay();
+    renderFrames();
+    el.frameInfo.textContent = 'Frame ' + (state.cur + 1) + ' of ' + state.frames.length + ' · ' + frameDelay(state.cur) + ' ms';
     save();
+  });
+
+  // Per-frame time: 0 means "use the speed slider".
+  el.frameDelay.addEventListener('change', function () {
+    var f = frame();
+    if (!f) return;
+    var ms = Math.round(+el.frameDelay.value);
+    pushUndo();
+    if (isFinite(ms) && ms > 0) f.delay = Math.max(20, Math.min(5000, ms));
+    else delete f.delay;
+    renderAll(); save();
   });
 
   // -------------------------------------------------------------- exports --
@@ -388,9 +421,10 @@
         for (var i = 0; i < arr.length; i++) arr[i] = f.pixels[i] ? pal.map[f.pixels[i]] : 0;
         return arr;
       });
+      var delays = state.frames.map(function (f, i) { return frameDelay(i); });
       var bytes = PBDGif.encode({
         width: state.w, height: state.h, palette: pal.list, frames: frames,
-        delay: Math.round(1000 / state.fps), loop: 0
+        delay: Math.round(1000 / state.fps), delays: delays, loop: 0
       });
       PBD.download(new Blob([bytes], { type: 'image/gif' }), 'sprite.gif');
       PBD.toast('Saved sprite.gif (' + state.frames.length + ' frames)');
@@ -461,6 +495,53 @@
     if (!confirm('Clear all frames and start again?')) return;
     state.frames = [blankFrame()]; state.cur = 0; state.undo = []; state.redo = [];
     renderAll(); save(); PBD.toast('Cleared');
+  });
+
+  // --------------------------------------------------------- import frame --
+  function nearestPalette(r, g, b) {
+    var best = PALETTE[0] || '#000000', bestD = Infinity;
+    for (var i = 0; i < PALETTE.length; i++) {
+      var c = hexToRgb(PALETTE[i]);
+      var dr = r - c[0], dg = g - c[1], db = b - c[2];
+      var d = dr * dr + dg * dg + db * db;
+      if (d < bestD) { bestD = d; best = PALETTE[i]; }
+    }
+    return best;
+  }
+
+  el.importFrame.addEventListener('click', function () { el.frameFile.click(); });
+  el.frameFile.addEventListener('change', function () {
+    var file = el.frameFile.files[0];
+    el.frameFile.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) { PBD.toast('Choose a PNG, JPG or WebP image'); return; }
+    if (state.frames.length >= PBDProject.maxFrames) { PBD.toast('A project can contain up to ' + PBDProject.maxFrames + ' frames'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var c = document.createElement('canvas');
+      c.width = state.w; c.height = state.h;
+      var ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      // Fill the canvas with the image (centre crop), then match each pixel to the palette.
+      var scale = Math.max(state.w / img.naturalWidth, state.h / img.naturalHeight);
+      var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (state.w - dw) / 2, (state.h - dh) / 2, dw, dh);
+      var data = ctx.getImageData(0, 0, state.w, state.h).data;
+      var pixels = new Array(state.w * state.h).fill(null);
+      for (var i = 0; i < pixels.length; i++) {
+        if (data[i * 4 + 3] < 128) continue;
+        pixels[i] = nearestPalette(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+      }
+      pushUndo();
+      state.frames.splice(state.cur + 1, 0, { pixels: pixels });
+      state.cur++;
+      renderAll(); save();
+      PBD.toast('Image added as frame ' + (state.cur + 1));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); PBD.toast('Could not read that image'); };
+    img.src = url;
   });
 
   // ---------------------------------------------------------------- start --

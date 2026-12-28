@@ -89,6 +89,15 @@
         </select>
       </label>
     </div>
+    <div class="row" style="margin-top:12px">
+      <label class="field grow" style="margin-bottom:0">
+        <span>Accuracy rule</span>
+        <select id="rule">
+          <option value="standard" selected>Standard — every letter counts</option>
+          <option value="stop">Stop at the first mistake</option>
+        </select>
+      </label>
+    </div>
     <div id="customWrap" class="hidden" style="margin-top:12px">
       <label class="field" style="margin:0">
         <span>Your own passage (at least 20 characters)</span>
@@ -126,6 +135,9 @@
         <div><div class="big" id="rAcc">0%</div><span class="small muted">accuracy</span></div>
       </div>
       <p id="rDetail" class="small muted" style="margin-top:10px"></p>
+      <div class="row" style="margin-top:12px">
+        <button id="reportBtn" class="btn sm" type="button">Download result (.txt)</button>
+      </div>
     </div>
   </section>
 
@@ -139,9 +151,10 @@
   <section class="card">
     <h2>What it can do</h2>
     <ul class="ticks">
-      <li>Four passages and a 1, 2, 5 or 10 minute limit</li>
+      <li>Eight original passages, your own text, and a 1, 2, 5 or 10 minute limit</li>
       <li>Live WPM, CPM and accuracy, with every wrong letter marked</li>
-      <li>A result card at the end and your best score saved in the browser</li>
+      <li>Two accuracy rules: standard, or stop the test at the first mistake</li>
+      <li>A result card at the end, a downloadable result report and your best score saved in the browser</li>
       <li>The Inscript keyboard chart (IS 16350) to learn the key positions</li>
     </ul>
   </section>

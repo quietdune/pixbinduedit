@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#17233d">
 <link rel="manifest" href="../../manifest.webmanifest">
 <title>Chhavi — Photo Studio & Exam Resizer — PixBindu Edit</title>
-<meta name="description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, resize and JPEG file-size controls. Processed in your browser.">
+<meta name="description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, text and shape layers, resize and export JPEG, WebP or PNG with file-size controls. Processed in your browser.">
 <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../../icons/icon-192.png">
 <link rel="stylesheet" href="../../assets/base.css">
@@ -25,6 +25,7 @@
     cursor: grab; touch-action: none; box-shadow: 0 0 0 1px var(--line);
   }
   #stage.dragging { cursor: grabbing; }
+  #stage.on-layer { cursor: move; }
   #stageCanvas { display: block; }
   .outbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   #preview {
@@ -33,7 +34,7 @@
   }
   .outtext { flex: 1 1 180px; }
   .outtext b { font-size: 1.05rem; }
-  .photo-adjustments { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+  .photo-adjustments, .photo-layers { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
   .adjust-head { justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
   .adjust-head h3 { margin-bottom: 3px; }
   .adjust-head p { margin: 0; max-width: 48ch; }
@@ -42,16 +43,30 @@
   .look[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
   .photo-adjust-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 16px; }
   .photo-adjust-grid .field { margin-bottom: 8px; }
-  .photo-adjust-grid .field > span { display: flex; justify-content: space-between; gap: 10px; }
+  .photo-adjust-grid .field > span { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .photo-adjust-grid output { color: var(--ink); font-variant-numeric: tabular-nums; }
   .photo-adjust-grid input { width: 100%; }
+  .adj-end { display: inline-flex; align-items: center; gap: 6px; }
+  .mini-reset { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 7px; font: inherit; font-size: .78rem; line-height: 1; padding: 3px 6px; cursor: pointer; }
+  .mini-reset:hover { color: var(--accent); border-color: var(--accent); }
+  .layer-list { display: flex; flex-direction: column; gap: 6px; }
+  .layer-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .layer-row.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent); }
+  .layer-row input[type=checkbox] { flex: 0 0 auto; }
+  .layer-name { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 0; }
+  .layer-tools { display: inline-flex; gap: 3px; }
+  .layer-tools button { border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 7px; font: inherit; font-size: .78rem; line-height: 1; padding: 4px 6px; cursor: pointer; }
+  .layer-tools button:hover { color: var(--accent); border-color: var(--accent); }
+  .layer-props { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .layer-props .field { margin-bottom: 8px; }
+  input[type=color] { width: 52px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
   @media (max-width: 520px) { .photo-adjust-grid { grid-template-columns: 1fr; gap: 0; } .adjust-head { flex-direction: column; } }
 </style>
 <link rel="canonical" href="https://pixbinduedit.pages.dev/tools/photo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PixBindu Edit">
 <meta property="og:title" content="Chhavi — Photo Studio and Exam Photo Resizer — PixBindu Edit">
-<meta property="og:description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, resize and JPEG file-size controls. Processed in your browser.">
+<meta property="og:description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, text and shape layers, resize and export JPEG, WebP or PNG with file-size controls. Processed in your browser.">
 <meta property="og:url" content="https://pixbinduedit.pages.dev/tools/photo/">
 <meta property="og:image" content="https://pixbinduedit.pages.dev/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
@@ -67,7 +82,7 @@
 <main class="wrap narrow">
   <section class="hero">
     <h1>Chhavi <span class="tagline">Photo Studio & Exam Resizer</span></h1>
-    <p>Make quick photo improvements, crop and rotate, then export a clean JPG. For forms, choose an exam preset or enter the exact dimensions and KB range. Processing stays in your browser.</p>
+    <p>Make quick photo improvements, crop and rotate, add text or shapes, then export a clean JPG, WebP or PNG. For forms, choose an exam preset or enter the exact dimensions and KB range. Processing stays in your browser.</p>
   </section>
 
   <section class="card">
@@ -77,6 +92,16 @@
       <span>Preset</span>
       <select id="preset"></select>
     </label>
+    <label class="field" style="margin-top:12px">
+      <span>Aspect ratio</span>
+      <select id="ratio">
+        <option value="preset" selected>Use the preset dimensions</option>
+        <option value="1:1">1 : 1 — square (1080 × 1080)</option>
+        <option value="4:5">4 : 5 — portrait (1080 × 1350)</option>
+        <option value="3:2">3 : 2 — photo (1200 × 800)</option>
+        <option value="16:9">16 : 9 — wide (1280 × 720)</option>
+      </select>
+    </label>
     <div id="custom" class="row hidden">
       <label class="field grow"><span>Width (px)</span><input id="cw" type="number" min="16" max="4000" value="200"></label>
       <label class="field grow"><span>Height (px)</span><input id="ch" type="number" min="16" max="4000" value="230"></label>
@@ -84,13 +109,23 @@
       <label class="field grow"><span>Max size (KB)</span><input id="cmax" type="number" min="1" max="10000" value="50"></label>
     </div>
     <p id="specText" class="small muted" style="margin-top:4px"></p>
-    <label class="field" style="margin-top:12px;margin-bottom:0">
-      <span>File size</span>
-      <select id="quality">
-        <option value="best" selected>Best quality that fits the limit</option>
-        <option value="small">Smallest file in the range</option>
-      </select>
-    </label>
+    <div class="row" style="margin-top:12px">
+      <label class="field grow" style="margin-bottom:0">
+        <span>File size</span>
+        <select id="quality">
+          <option value="best" selected>Best quality that fits the limit</option>
+          <option value="small">Smallest file in the range</option>
+        </select>
+      </label>
+      <label class="field grow" style="margin-bottom:0">
+        <span>Save as</span>
+        <select id="format">
+          <option value="jpeg" selected>JPEG — for forms and exam uploads</option>
+          <option value="webp">WebP — smaller file, similar quality</option>
+          <option value="png">PNG — lossless</option>
+        </select>
+      </label>
+    </div>
   </section>
 
   <section class="card">
@@ -103,9 +138,9 @@
     <div id="editor" class="hidden">
       <hr class="sep">
       <div class="stagewrap">
-        <div id="stage" tabindex="0" role="group" aria-label="Photo crop area. Use the arrow keys to move the image, or drag it with a pointer."><canvas id="stageCanvas" aria-hidden="true"></canvas></div>
+        <div id="stage" tabindex="0" role="group" aria-label="Photo crop area. Use the arrow keys to move the image or the selected layer, or drag it with a pointer."><canvas id="stageCanvas" aria-hidden="true"></canvas></div>
       </div>
-      <p class="small muted" style="text-align:center;margin-top:8px">Drag the photo to move it · use the slider to zoom</p>
+      <p class="small muted" style="text-align:center;margin-top:8px">Drag the photo to move it · use the slider to zoom · drag a layer to place it</p>
 
       <div class="row">
         <label class="field grow" style="margin-bottom:0">
@@ -115,6 +150,13 @@
         <button id="rotate" class="btn sm" type="button">Rotate 90°</button>
         <button id="reset" class="btn sm" type="button">Reset crop</button>
         <button id="change" class="btn sm" type="button">Change image</button>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button id="compare" class="btn sm" type="button" aria-pressed="false">Hold to compare</button>
+        <span class="spacer"></span>
+        <button id="undo" class="btn sm" type="button" title="Undo (Ctrl+Z)">Undo</button>
+        <button id="redo" class="btn sm" type="button" title="Redo (Ctrl+Y)">Redo</button>
       </div>
 
       <section class="photo-adjustments" aria-labelledby="adjustTitle">
@@ -127,10 +169,36 @@
           <button class="look" type="button" data-look="mono" aria-pressed="false">B&W</button>
         </div>
         <div class="photo-adjust-grid">
-          <label class="field"><span>Brightness <output id="brightnessValue">100%</output></span><input id="brightness" type="range" min="50" max="150" value="100" step="1"></label>
-          <label class="field"><span>Contrast <output id="contrastValue">100%</output></span><input id="contrast" type="range" min="50" max="150" value="100" step="1"></label>
-          <label class="field"><span>Colour <output id="saturationValue">100%</output></span><input id="saturation" type="range" min="0" max="200" value="100" step="1"></label>
-          <label class="field"><span>Warmth <output id="warmthValue">0%</output></span><input id="warmth" type="range" min="0" max="40" value="0" step="1"></label>
+          <label class="field"><span>Brightness <span class="adj-end"><output id="brightnessValue">100%</output><button class="mini-reset" type="button" data-reset="brightness" aria-label="Reset brightness" title="Reset brightness">↺</button></span></span><input id="brightness" type="range" min="50" max="150" value="100" step="1"></label>
+          <label class="field"><span>Contrast <span class="adj-end"><output id="contrastValue">100%</output><button class="mini-reset" type="button" data-reset="contrast" aria-label="Reset contrast" title="Reset contrast">↺</button></span></span><input id="contrast" type="range" min="50" max="150" value="100" step="1"></label>
+          <label class="field"><span>Colour <span class="adj-end"><output id="saturationValue">100%</output><button class="mini-reset" type="button" data-reset="saturation" aria-label="Reset colour" title="Reset colour">↺</button></span></span><input id="saturation" type="range" min="0" max="200" value="100" step="1"></label>
+          <label class="field"><span>Warmth <span class="adj-end"><output id="warmthValue">0%</output><button class="mini-reset" type="button" data-reset="warmth" aria-label="Reset warmth" title="Reset warmth">↺</button></span></span><input id="warmth" type="range" min="0" max="40" value="0" step="1"></label>
+        </div>
+      </section>
+
+      <section class="photo-layers" aria-labelledby="layersTitle">
+        <div class="row adjust-head">
+          <div><h3 id="layersTitle">Layers</h3><p class="small muted">Add text or a shape on top of the photo, then drag it on the picture. Layers are saved into the exported image.</p></div>
+          <div class="row">
+            <button id="addText" class="btn sm" type="button">+ Text</button>
+            <button id="addRect" class="btn sm" type="button">+ Box</button>
+            <button id="addEllipse" class="btn sm" type="button">+ Circle</button>
+          </div>
+        </div>
+        <div id="layers" class="layer-list"></div>
+        <p id="layersEmpty" class="small muted">No layers yet. The photo itself is the bottom layer.</p>
+        <div id="layerProps" class="layer-props hidden">
+          <label class="field" id="layerTextWrap"><span>Text</span><input id="layerText" type="text" maxlength="120" value="Your text"></label>
+          <div class="row">
+            <label class="field grow" id="layerSizeWrap"><span>Text size <output id="layerSizeVal">10%</output></span><input id="layerSize" type="range" min="2" max="40" step="1" value="10"></label>
+            <label class="field grow" id="layerWwrap"><span>Width <output id="layerWVal">40%</output></span><input id="layerW" type="range" min="5" max="100" step="1" value="40"></label>
+            <label class="field grow" id="layerHwrap"><span>Height <output id="layerHVal">25%</output></span><input id="layerH" type="range" min="5" max="100" step="1" value="25"></label>
+          </div>
+          <div class="row" style="align-items:flex-end">
+            <label class="field"><span>Colour</span><input id="layerColor" type="color" value="#ffffff" aria-label="Layer colour"></label>
+            <label class="field grow"><span>Opacity <output id="layerOpacityVal">100%</output></span><input id="layerOpacity" type="range" min="10" max="100" step="5" value="100"></label>
+            <label class="check" id="layerBoldWrap" style="margin-bottom:10px"><input id="layerBold" type="checkbox" checked> Bold</label>
+          </div>
         </div>
       </section>
 
@@ -153,9 +221,11 @@
   <section class="card">
     <h2>What it can do</h2>
     <ul class="ticks">
-      <li>Convenience presets for common exam photo types, plus <b>Custom</b> for any width, height and KB range</li>
+      <li>Convenience presets for common exam photo types, quick aspect ratios, plus <b>Custom</b> for any width, height and KB range</li>
       <li>Drag and zoom inside the crop frame, rotate the image, and apply local brightness, contrast, colour, warmth and quick looks</li>
-      <li>Finds a real JPEG quality setting inside the requested KB window when possible, without adding artificial file data</li>
+      <li>Text, box and circle layers with opacity, visibility, reordering and drag placement — exported with the photo</li>
+      <li>Undo / redo for every edit step, a hold-to-compare original view, and a reset button for each adjustment</li>
+      <li>Export as JPEG, WebP or PNG; the KB range is found with a real quality search, without adding artificial file data</li>
       <li>Live preview with the exact size in KB and an in-range check</li>
       <li>Photos are processed locally; no external editor, API or image-processing library is loaded</li>
     </ul>

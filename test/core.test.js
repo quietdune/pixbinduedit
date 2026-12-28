@@ -124,3 +124,79 @@ test('CSV export quotes fields and neutralizes spreadsheet formulas', () => {
   assert.equal(LedgerData.csvCell('name, with comma'), '"name, with comma"');
   assert.equal(LedgerData.csvCell('say "hello"'), '"say ""hello"""');
 });
+
+test('CSV parser reads quoted cells, doubled quotes and a BOM', () => {
+  const rows = LedgerData.parseCsv('\uFEFF"Customer","Phone"\r\n"Ram, Kirana","98765"\r\n"Say ""hi""",""\r\n');
+  assert.deepEqual(rows, [['Customer', 'Phone'], ['Ram, Kirana', '98765'], ['Say "hi"', '']]);
+});
+
+test('CSV import rebuilds customers and entries from an exported file', () => {
+  let n = 0;
+  const makeId = () => 'id-' + (++n);
+  const csv = [
+    'Customer,Phone,Date,Type,Amount,Note',
+    '"Ramesh Kirana","9876543210","2026-12-27","Gave udhaar","500","2 kg atta"',
+    '"Ramesh Kirana","","2026-12-28","Got payment","200","cash"',
+    '"Sunita Devi","","2026-12-28","Gave udhaar","1200","saman"'
+  ].join('\r\n');
+  const res = LedgerData.normalizeCsvImport(csv, makeId, () => '2026-12-28');
+  assert.equal(res.total, 3);
+  assert.equal(res.skipped, 0);
+  assert.equal(res.customers.length, 2);
+  assert.equal(res.customers[0].name, 'Ramesh Kirana');
+  assert.equal(res.customers[0].entries.length, 2);
+  assert.equal(res.customers[0].entries[0].type, 'gave');
+  assert.equal(res.customers[0].entries[0].amount, 500);
+  assert.equal(res.customers[0].entries[1].type, 'got');
+});
+
+test('CSV import skips rows with an impossible date, amount or type', () => {
+  const makeId = (() => { let n = 0; return () => 'id-' + (++n); })();
+  const csv = [
+    'Customer,Phone,Date,Type,Amount,Note',
+    'Good,,2026-12-28,Gave udhaar,100,ok',
+    'Bad date,,2026-02-30,Gave udhaar,100,no',
+    'Bad amount,,2026-12-28,Gave udhaar,-5,no',
+    'Bad type,,2026-12-28,Unknown,100,no'
+  ].join('\n');
+  const res = LedgerData.normalizeCsvImport(csv, makeId, () => '2026-12-28');
+  assert.equal(res.total, 4);
+  assert.equal(res.skipped, 3);
+  assert.equal(res.customers.length, 1);
+  assert.equal(res.customers[0].entries.length, 1);
+});
+
+test('CSV import works without a header row and with rupee amounts', () => {
+  const makeId = (() => { let n = 0; return () => 'id-' + (++n); })();
+  const res = LedgerData.normalizeCsvImport('Asha,,2026-12-28,gave,"₹250",chai', makeId, () => '2026-12-28');
+  assert.equal(res.skipped, 0);
+  assert.equal(res.customers[0].entries[0].amount, 250);
+});
+
+test('sprite project validator keeps an optional per-frame delay within range', () => {
+  const pixels = Array(256).fill(null);
+  const clean = PBDProject.validate({
+    w: 16, h: 16,
+    frames: [{ pixels, delay: 5000 }, { pixels, delay: 10 }, { pixels }]
+  });
+  assert.equal(clean.frames[0].delay, 5000);
+  assert.equal(clean.frames[1].delay, 20);
+  assert.equal(clean.frames[2].delay, undefined);
+});
+
+test('GIF encoder writes the per-frame delays from opts.delays', () => {
+  const bytes = PBDGif.encode({
+    width: 2, height: 2,
+    palette: [[0, 0, 0], [255, 0, 0]],
+    frames: [new Uint8Array([1, 0, 0, 1]), new Uint8Array([0, 1, 1, 0])],
+    delay: 100, delays: [200, 500], loop: 0
+  });
+  const buf = Buffer.from(bytes);
+  const delays = [];
+  for (let i = 0; i < buf.length - 5; i++) {
+    if (buf[i] === 0x21 && buf[i + 1] === 0xf9 && buf[i + 2] === 0x04) {
+      delays.push(buf[i + 4] | (buf[i + 5] << 8));
+    }
+  }
+  assert.deepEqual(delays, [20, 50]);
+});

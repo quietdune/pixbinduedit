@@ -2,7 +2,7 @@
 
 **Reviewed source:** `pixbinduedit-main.zip`  
 **Live site reviewed:** `https://pixbinduedit.pages.dev/`  
-**Updated project version:** 3.1.0  
+**Updated project version:** 3.2.0  
 **Review date:** 28 December 2026
 
 ## 1. Scope of the review
@@ -140,3 +140,36 @@ The updated files are a source-code delivery. They do **not** change the live Cl
 - [Adobe Photoshop Express — overview](https://helpx.adobe.com/photoshop-express/mobile/introduction/photoshop-express-overview.html) and [Adobe Express — resize image](https://helpx.adobe.com/express/web/image-creation-and-editing/edit-images/resize-image.html)
 - [MDN — CanvasRenderingContext2D.filter](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/filter); its limited-availability note is why Chhavi now includes a pixel-processing fallback.
 - [MDN — Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) for same-origin offline application caching.
+
+
+## 11. Version 3.2.0 — next phases implemented
+
+All three recommended phases were implemented on top of the 3.1.0 baseline, in the same plain HTML/CSS/JS style with no new runtime dependency.
+
+### Phase 2 — Chhavi editing workflow
+
+- **Aspect ratios:** a quick ratio selector (1:1, 4:5, 3:2, 16:9) fills the Custom width and height with a common frame; presets still work as before.
+- **Undo / redo:** every edit step is snapshotted (crop pan/zoom, rotation, adjustments, look, layers). Buttons and Ctrl/Cmd+Z / Ctrl+Y work; a slider drag counts as one step.
+- **Before/after:** a hold-to-compare button shows the unadjusted, layer-free original while pressed.
+- **Per-control reset:** a small reset button beside brightness, contrast, colour and warmth resets only that adjustment.
+- **Export format:** JPEG (default), WebP and PNG. The KB range search runs for JPEG and WebP; PNG is lossless and reports its size with a note that the KB window does not apply. WebP is hidden when the browser cannot encode it.
+
+### Phase 4 — layer document model (light)
+
+- Chhavi now keeps a small document model: the photo is the bottom layer and text, box and circle layers sit above it.
+- Each layer has visibility, opacity, stacking order (move up/down), duplicate and delete, and is placed by dragging on the stage (arrow keys nudge the selected layer).
+- Layer positions and sizes are stored in frame coordinates (0–1), so the stage preview and the exported image use the same layout.
+- Layers are exported into the final JPEG/WebP/PNG.
+
+### Phase 3 — specialist tools
+
+- **Lekh:** a verified Kruti Dev 010 → Unicode corpus (test/lekh-corpus.test.js) covering reph, ्र, ि order, nukta and half letters; the sample button now walks through several examples per mode.
+- **Khata:** CSV import (parseCsv + normalizeCsvImport in tools/udhaar/data.js) with a preview dialog showing row, customer and skipped counts before anything is saved; invalid rows are skipped, never half-imported. A local-storage usage line warns when PixBindu data approaches the usual 5 MB quota.
+- **Chalchitra:** import a PNG/JPG/WebP image as a frame (centre-fitted to the canvas, matched to the palette); per-frame time in ms (optional, falls back to the fps slider) shown on the timeline; playback and the GIF encoder use the per-frame delays.
+- **Akshar:** four more original passages (eight in total); an accuracy rule that can stop the test at the first mistake; a downloadable .txt result report.
+
+### Verification for 3.2.0
+
+- `npm test`: 22 tests passed (core, corpus and new CSV / per-frame-delay tests).
+- `npm run check`: all static checks passed (syntax, unique ids, local assets, no external runtime assets, service worker assets).
+- Service worker cache advanced to `pixbindu-shell-v6`; footer build stamp is `v3.2.0 · 28 Dec 2026`.

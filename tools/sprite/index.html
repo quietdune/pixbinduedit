@@ -54,6 +54,10 @@
     position: absolute; left: 2px; bottom: 2px; font-size: .62rem; font-weight: 700;
     background: var(--surface); color: var(--muted); border-radius: 4px; padding: 0 3px;
   }
+  .frm .ms {
+    position: absolute; right: 2px; top: 2px; font-size: .55rem; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink); border-radius: 4px; padding: 0 3px;
+  }
   .frm-add {
     width: 56px; height: 56px; border-radius: 9px; border: 1px dashed var(--line);
     background: transparent; color: var(--muted); font-size: 1.4rem; cursor: pointer;
@@ -129,7 +133,12 @@
 
       <section class="card">
         <h2>Frames</h2>
+        <p id="frameInfo" class="small muted" style="margin-bottom:8px"></p>
         <div class="frames" id="frames"></div>
+        <label class="field" style="margin-top:10px;margin-bottom:0">
+          <span>This frame's time (ms) — 0 uses the speed</span>
+          <input id="frameDelay" type="number" min="0" max="5000" step="10" value="0" inputmode="numeric">
+        </label>
         <div class="row" style="margin-top:10px">
           <button class="btn sm" type="button" id="flipH">Flip H</button>
           <button class="btn sm" type="button" id="flipV">Flip V</button>
@@ -140,6 +149,10 @@
           <button class="btn sm" type="button" id="delFrame">Delete</button>
           <button class="btn sm" type="button" id="leftFrame">←</button>
           <button class="btn sm" type="button" id="rightFrame">→</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" type="button" id="importFrame">Import image as frame</button>
+          <input type="file" id="frameFile" accept="image/png,image/jpeg,image/webp" class="sr">
         </div>
       </section>
 
@@ -189,8 +202,9 @@
     <ul class="ticks">
       <li>Pencil, eraser, flood fill and colour picker on a 16–64 px canvas</li>
       <li>Frames with duplicate, delete and reorder, plus onion skin of the previous frame</li>
-      <li>Playback at 1–24 fps</li>
-      <li>Export an animated <b>GIF</b>, a sprite sheet PNG, or the current frame</li>
+      <li>Import a PNG, JPG or WebP image as a frame — it is fitted to the canvas and matched to the palette</li>
+      <li>Per-frame time in milliseconds (the timeline shows it) or one speed for all frames, 1–24 fps</li>
+      <li>Export an animated <b>GIF</b> (using each frame's time), a sprite sheet PNG, or the current frame</li>
       <li>Undo/redo, auto-save in the browser, and save/load the project as a file</li>
     </ul>
   </section>

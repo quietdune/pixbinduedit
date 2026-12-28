@@ -13,6 +13,18 @@
   var mode = 'kruti';
   var SAMPLE_KRUTI = 'jkt Hkkjr esa jgrs gSaA ;g ,d fo\'kky ns\'k gSA fganh gekjh jktHkk"kk gSA';
   var SAMPLE_CLEAN = 'हम भारत के निवासी है। िहन्दी हमारी भाषा है।';
+  // "Load a sample" walks through a few verified examples for the current mode.
+  var SAMPLES_KRUTI = [
+    SAMPLE_KRUTI,
+    'esjk uke jke gS vkSj eSa fnYyh esa jgrk gwaA',
+    'fganh gekjh jktHkk"kk gSA blh ij gekjk xoZ gSA'
+  ];
+  var SAMPLES_CLEAN = [
+    SAMPLE_CLEAN,
+    'यह पाठ िवद्यालय में पढ़ाया जाता है। सभी िवद्यार्थी उपिस्थत रहें।',
+    'कृपया ध्यान दें — यह वाक्य दोहरे हलन्त ्् के साथ है।'
+  ];
+  var sampleIndex = 0;
 
   // ------------------------------------------------------- unicode fixer --
   var CONS = /[\u0915-\u0939\u0958-\u095F\u0979\u097A]/;
@@ -129,6 +141,7 @@
       ? 'Yahan Krutidev text paste karein…'
       : 'Yahan copied Hindi text paste karein…';
     el.input.value = '';
+    sampleIndex = 0;
     run();
   });
 
@@ -142,7 +155,9 @@
   el.optZw.addEventListener('change', run);
 
   el.sample.addEventListener('click', function () {
-    el.input.value = mode === 'kruti' ? SAMPLE_KRUTI : SAMPLE_CLEAN;
+    var list = mode === 'kruti' ? SAMPLES_KRUTI : SAMPLES_CLEAN;
+    el.input.value = list[sampleIndex % list.length];
+    sampleIndex++;
     run();
   });
 

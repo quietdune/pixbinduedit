@@ -24,11 +24,17 @@
       if (!frame || !Array.isArray(frame.pixels) || frame.pixels.length !== pixelsPerFrame) {
         throw new Error('Frame ' + (index + 1) + ' has invalid pixel data');
       }
-      return { pixels: frame.pixels.map(function (pixel) {
+      var clean = { pixels: frame.pixels.map(function (pixel) {
         if (pixel === null || pixel === '') return null;
         if (typeof pixel !== 'string' || !HEX.test(pixel)) throw new Error('Invalid colour in frame ' + (index + 1));
         return pixel.toLowerCase();
       }) };
+      // Optional per-frame time in milliseconds (20–5000). Missing means "use the fps".
+      if (frame.delay != null) {
+        var delay = Number(frame.delay);
+        if (Number.isFinite(delay) && delay > 0) clean.delay = Math.max(20, Math.min(5000, Math.round(delay)));
+      }
+      return clean;
     });
     var palette = Array.isArray(data.palette) ? data.palette.filter(function (c) { return typeof c === 'string' && HEX.test(c); }).slice(0, 64) : [];
     var fps = Number(data.fps);

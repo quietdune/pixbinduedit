@@ -51,6 +51,11 @@
   .empty { text-align: center; padding: 26px 10px; color: var(--muted); }
   .empty b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 4px; }
   .bigbal { font-size: 1.5rem; font-weight: 700; }
+  .csv-preview { max-height: 220px; overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .csv-preview table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+  .csv-preview th, .csv-preview td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .csv-preview th { background: var(--surface-2); font-weight: 650; position: sticky; top: 0; }
+  #storageNote.warn { color: var(--warn); font-weight: 600; }
 </style>
 <link rel="canonical" href="https://pixbinduedit.pages.dev/tools/udhaar/">
 <meta property="og:type" content="website">
@@ -95,8 +100,11 @@
         <button id="exportJson" class="btn sm" type="button">Backup (.json)</button>
         <button id="exportCsv" class="btn sm" type="button">Export (.csv)</button>
         <button id="importBtn" class="btn sm" type="button">Restore</button>
+        <button id="importCsvBtn" class="btn sm" type="button">Import CSV</button>
         <input id="importFile" type="file" accept="application/json,.json" class="sr">
+        <input id="csvFile" type="file" accept="text/csv,.csv" class="sr">
       </div>
+      <p id="storageNote" class="small muted" style="margin-top:10px"></p>
     </section>
 
     <div id="customers"></div>
@@ -141,14 +149,29 @@
     <h2>What it can do</h2>
     <ul class="ticks">
       <li>Add customers with an optional phone number</li>
-      <li>Record udhaar given and payments received, with a note and a date</li>
+      <li>Record udhaar given and payments received, with a note and a date; edit or delete an entry later</li>
       <li>See each balance and the total to collect and to pay back</li>
       <li>One-tap Share reminder with the amount already written</li>
-      <li>Backup (.json), restore, and export the ledger as .csv</li>
+      <li>Backup (.json), restore, export the ledger as .csv, and import a .csv with a preview before anything is saved</li>
+      <li>Shows how much of the browser storage the ledger is using and warns when it gets close to full</li>
     </ul>
   </section>
 
 </main>
+
+<!-- CSV import preview -->
+<dialog id="dlgCsv">
+  <div class="dlg-head"><h3>Import CSV</h3></div>
+  <div class="dlg-body">
+    <p id="csvSummary" class="small"></p>
+    <div id="csvPreview" class="csv-preview"></div>
+    <p class="small muted" style="margin-top:10px">Rows that cannot be read are skipped. Imported entries are added to the existing ledger.</p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" type="button" id="csvCancel">Cancel</button>
+    <button class="btn primary" type="button" id="csvConfirm">Import</button>
+  </div>
+</dialog>
 
 <!-- customer dialog -->
 <dialog id="dlgCustomer">

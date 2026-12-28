@@ -76,7 +76,13 @@
         throw new Error('A GIF palette contains an invalid colour');
       }
     });
-    var delay = Math.max(2, Math.min(65535, Math.round((opts.delay || 100) / 10))); // in 1/100 s
+    var fallbackDelay = Number(opts.delay || 100);
+    // Per-frame delays in ms (optional): a frame without one falls back to opts.delay.
+    var frameDelays = frames.map(function (_, i) {
+      var ms = Array.isArray(opts.delays) ? Number(opts.delays[i]) : NaN;
+      if (!Number.isFinite(ms) || ms <= 0) ms = fallbackDelay;
+      return Math.max(2, Math.min(65535, Math.round(ms / 10))); // in 1/100 s
+    });
     var loops = opts.loop == null ? 0 : Math.max(0, Math.min(65535, Math.round(Number(opts.loop) || 0)));
 
     var bits = 1;
@@ -109,7 +115,7 @@
       // graphic control: disposal = 2 (restore to background), transparency on
       out.push(0x21, 0xf9, 0x04);
       out.push((2 << 2) | 0x01);
-      push16(delay);
+      push16(frameDelays[f]);
       out.push(0);                            // transparent colour index
       out.push(0);
 

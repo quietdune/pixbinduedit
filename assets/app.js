@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v3.1.0 · 28 Dec 2026';
+  var BUILD = 'v3.2.0 · 28 Dec 2026';
 
   var PBD = {};
 
@@ -65,6 +65,18 @@
     set: function (key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); return true; }
       catch (e) { PBD.toast('Could not save — browser storage is full or blocked'); return false; }
+    },
+    // Rough size of PixBindu-owned keys, in bytes (UTF-16 characters × 2).
+    usage: function () {
+      try {
+        var bytes = 0;
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (!key || key.indexOf('pbd.') !== 0) continue;
+          bytes += (key.length + (localStorage.getItem(key) || '').length) * 2;
+        }
+        return bytes;
+      } catch (e) { return 0; }
     }
   };
 

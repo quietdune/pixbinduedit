@@ -1,4 +1,4 @@
-# PixBindu Edit 3.1.0
+# PixBindu Edit 3.2.0
 
 PixBindu Edit is a free, local-first collection of browser tools. It uses original project HTML, CSS and JavaScript with browser-native APIs; there are no runtime package dependencies, remote fonts, CDNs, analytics scripts, paid APIs or external editor embeds.
 
@@ -6,11 +6,11 @@ PixBindu Edit is a free, local-first collection of browser tools. It uses origin
 
 | Tool | Purpose |
 | --- | --- |
-| **Chhavi — Photo Studio & Exam Resizer** | Crop and rotate a photo, adjust brightness/contrast/colour/warmth, apply quick looks, resize, and target a real JPEG file-size range. |
-| **Lekh — Hindi Text Tools** | Convert Kruti Dev 010 text to Unicode and repair common copied Devanagari issues. |
-| **Khata — Udhaar Ledger** | Track customers, credit, payments and balances; edit entries, export JSON/CSV backups and create shareable reminders. |
-| **Chalchitra — Sprite Animator** | Draw pixel art, manage frames, preview animation and export GIF, PNG sprite sheets or a project file. |
-| **Akshar — Hindi Typing Test** | Practise Devanagari typing with timed passages, speed/accuracy metrics and an Inscript reference chart. |
+| **Chhavi — Photo Studio & Exam Resizer** | Crop and rotate a photo, adjust brightness/contrast/colour/warmth, apply quick looks, add text and shape layers, undo/redo, hold to compare, resize, and export JPEG, WebP or PNG with a real file-size range. |
+| **Lekh — Hindi Text Tools** | Convert Kruti Dev 010 text to Unicode (verified with a mapping test corpus) and repair common copied Devanagari issues. |
+| **Khata — Udhaar Ledger** | Track customers, credit, payments and balances; edit entries, export JSON/CSV backups, import a CSV with a preview, and see browser-storage usage. |
+| **Chalchitra — Sprite Animator** | Draw pixel art, manage frames, import an image as a frame, give each frame its own time, preview animation and export GIF, PNG sprite sheets or a project file. |
+| **Akshar — Hindi Typing Test** | Practise Devanagari typing with eight timed passages, an accuracy rule, speed/accuracy metrics, a downloadable result report and an Inscript reference chart. |
 
 ## Run locally
 
@@ -50,7 +50,15 @@ npm test
 npm run check
 ```
 
-No `npm install` is required. Tests cover Krutidev conversion, sprite project validation, GIF encoding, typing metrics, ledger import validation and CSV formula-injection handling. The integrity checker validates JavaScript syntax, HTML IDs, local references, PWA assets and the absence of remote runtime asset references.
+No `npm install` is required. Tests cover Krutidev conversion (including a verified mapping corpus), sprite project validation, per-frame GIF delays, typing metrics, ledger backup and CSV import validation, and CSV formula-injection handling. The integrity checker validates JavaScript syntax, HTML IDs, local references, PWA assets and the absence of remote runtime asset references.
+
+## What changed in 3.2.0
+
+- **Chhavi**: quick aspect ratios, undo/redo for every edit step, hold-to-compare original view, a reset button beside each adjustment, export as JPEG/WebP/PNG, and a layer document model (text, box and circle layers with visibility, opacity, reordering, duplication and drag placement).
+- **Lekh**: a verified Kruti Dev 010 test corpus and a sample button that walks through several examples.
+- **Khata**: CSV import with a preview dialog before saving, and a local-storage usage line that warns near the quota.
+- **Chalchitra**: import a PNG/JPG/WebP image as a frame (fitted and matched to the palette), per-frame timing in milliseconds, and frame-time labels on the timeline.
+- **Akshar**: four more original passages (eight in total), an accuracy rule that can stop at the first mistake, and a downloadable result report.
 
 ## Privacy and local data
 

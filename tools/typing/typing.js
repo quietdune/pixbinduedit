@@ -5,15 +5,17 @@
 
   var el = {
     passage: $('#passage'), duration: $('#duration'), start: $('#start'), reset: $('#reset'),
-    best: $('#best'), text: $('#passageText'), typed: $('#typed'),
+    best: $('#best'), text: $('#passageText'), typed: $('#typed'), rule: $('#rule'),
     tTime: $('#tTime'), tWpm: $('#tWpm'), tCpm: $('#tCpm'), tAcc: $('#tAcc'),
     result: $('#result'), rWpm: $('#rWpm'), rCpm: $('#rCpm'), rAcc: $('#rAcc'), rDetail: $('#rDetail'),
+    reportBtn: $('#reportBtn'),
     kbd: $('#kbd'), customWrap: $('#customWrap'), customText: $('#customText')
   };
 
   var BEST_KEY = 'pbd.typing.best';
   var run = { active: false, startedAt: 0, endedAt: null, timer: null, target: '', durationSec: 120 };
   var spans = [];
+  var lastResult = null;
 
   function charsOf(value) { return PBDTypingMetrics.graphemes(value); }
 
@@ -132,10 +134,34 @@
     el.rWpm.textContent = Math.round(s.wpm);
     el.rCpm.textContent = Math.round(s.cpm);
     el.rAcc.textContent = Math.round(s.acc) + '%';
-    el.rDetail.textContent = 'Typed ' + s.typedLen + ' characters in ' + fmtTime(s.sec) + ' — ' + s.correct + ' correct, ' + s.wrong + ' wrong.';
+    el.rDetail.textContent = 'Typed ' + s.typedLen + ' characters in ' + fmtTime(s.sec) + ' — ' + s.correct + ' correct, ' + s.wrong + ' wrong.' +
+      (el.rule.value === 'stop' ? ' Stopped at the first mistake.' : '');
     el.result.classList.remove('hidden');
+    lastResult = {
+      s: s,
+      passage: el.passage.value === '__own' ? 'My own text' : (el.passage.options[el.passage.selectedIndex].textContent || ''),
+      limit: run.durationSec,
+      rule: el.rule.value
+    };
     saveBest(s);
   }
+
+  el.reportBtn.addEventListener('click', function () {
+    if (!lastResult) { PBD.toast('Finish a test first'); return; }
+    var s = lastResult.s;
+    var lines = [
+      'Akshar — Hindi Typing Test',
+      'Date: ' + PBD.prettyDate(PBD.today()),
+      'Passage: ' + lastResult.passage,
+      'Time limit: ' + (lastResult.limit / 60) + ' min · used ' + fmtTime(s.sec),
+      'Speed: ' + Math.round(s.wpm) + ' WPM · ' + Math.round(s.cpm) + ' CPM',
+      'Accuracy: ' + Math.round(s.acc) + '%',
+      'Typed: ' + s.typedLen + ' characters · ' + s.correct + ' correct · ' + s.wrong + ' wrong',
+      'Accuracy rule: ' + (lastResult.rule === 'stop' ? 'Stop at the first mistake' : 'Standard')
+    ];
+    PBD.download(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }), 'akshar-result-' + PBD.today() + '.txt');
+    PBD.toast('Result saved');
+  });
 
   function saveBest(s) {
     var best = PBD.store.get(BEST_KEY, null);
@@ -159,6 +185,7 @@
     clearInterval(run.timer); run.timer = null;
     el.typed.disabled = true;
     el.typed.value = '';
+    lastResult = null;
     el.result.classList.add('hidden');
     el.tTime.textContent = fmtTime(+el.duration.value);
     el.tWpm.textContent = '0'; el.tCpm.textContent = '0'; el.tAcc.textContent = '100%';
@@ -170,6 +197,7 @@
     if (!run.active) return;
     var c = compare();
     tick();
+    if (el.rule.value === 'stop' && c.wrong > 0) { finish(); return; }
     if (c.typed.length >= c.target.length) finish();
   });
 
