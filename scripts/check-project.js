@@ -66,6 +66,22 @@ try {
   report(false, 'Package metadata is valid JSON');
 }
 
+// Build stamp: version.json, the meta tag on every page and the watcher script.
+try {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const versionInfo = JSON.parse(fs.readFileSync(path.join(root, 'assets/version.json'), 'utf8'));
+  report(versionInfo.version === pkg.version, 'assets/version.json matches package.json (' + versionInfo.version + ')');
+  report(typeof versionInfo.build === 'string' && versionInfo.build.indexOf(pkg.version + '-') === 0, 'assets/version.json carries a build id');
+  report(fs.existsSync(path.join(root, 'assets/build-watch.js')), 'assets/build-watch.js exists');
+  for (const file of htmlFiles) {
+    const source = fs.readFileSync(file, 'utf8');
+    report(/<meta\b[^>]*name=["']pbd-build["'][^>]*content=["'][^"']+["']/.test(source), 'Build stamp meta: ' + path.relative(root, file));
+    report(/build-watch\.js(\?v=[^"']*)?["']/.test(source), 'Build watcher script: ' + path.relative(root, file));
+  }
+} catch (error) {
+  report(false, 'Build stamp files are readable (' + error.message + ')');
+}
+
 const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const precache = Array.from(worker.matchAll(/'\.\/([^']+)'/g), (match) => match[1]);
 for (const item of precache) {

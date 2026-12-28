@@ -1,12 +1,14 @@
 {
   "name": "pixbindu-edit",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Free, privacy-first everyday tools with local photo editing and browser-native processing.",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "check": "node scripts/check-project.js",
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node scripts/stamp-build.mjs",
+    "release": "npm run check && npm test && npm run stamp"
   }
 }

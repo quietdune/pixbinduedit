@@ -5,3 +5,29 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# ── Caching ──────────────────────────────────────────────────────────────────
+# HTML: revalidate on every visit (no-cache = keep a copy, ask the server
+# first), and keep the edge from storing it, so a deploy is visible on the
+# next page load rather than on a hard refresh.
+/
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+/index.html
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+/about.html
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+/tools/*
+  Cache-Control: no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+
+# The build stamp must never be stored: it is how an open tab sees a new build.
+/assets/version.json
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+
+# The worker itself is always revalidated so an update installs promptly.
+/sw.js
+  Cache-Control: no-cache, must-revalidate, max-age=0

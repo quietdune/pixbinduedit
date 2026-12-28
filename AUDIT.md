@@ -173,3 +173,16 @@ All three recommended phases were implemented on top of the 3.1.0 baseline, in t
 - `npm test`: 22 tests passed (core, corpus and new CSV / per-frame-delay tests).
 - `npm run check`: all static checks passed (syntax, unique ids, local assets, no external runtime assets, service worker assets).
 - Service worker cache advanced to `pixbindu-shell-v6`; footer build stamp is `v3.2.0 · 28 Dec 2026`.
+
+
+## 12. Version 3.2.1 — build stamp and update watcher
+
+A deployment of 3.2.0 succeeded (Cloudflare Pages deployment `74ad815d`, commit `686d5e8`), but a browser that had visited before kept showing the old version: the service worker answered cache-first for `assets/app.js`, and the script URLs carried no version, so the cached old file always matched.
+
+The same approach the Veridell Indo site uses was added:
+
+- `scripts/stamp-build.mjs` (`npm run stamp`): writes `assets/version.json`, adds `<meta name="pbd-build">` to all 7 pages, puts `?v=<version>-<commit>` on every local JS/CSS URL, sets the service worker `CACHE_NAME` to the same build id.
+- `assets/build-watch.js`: loaded on every page; compares the page build id with `version.json` (fetched no-store) and shows a "Refresh now" notice (clears caches, unregisters the worker, reloads) when a newer build is live; redirects `<id>.pixbinduedit.pages.dev` to `pixbinduedit.pages.dev`; paints the footer stamp from `version.json`.
+- `sw.js`: never caches `version.json`, and falls back to `ignoreSearch` matching so stamped URLs still work offline.
+- `_headers`: `no-cache` for HTML, `/tools/*` and `/sw.js`; `no-store` for `assets/version.json`.
+- `scripts/check-project.js`: checks `version.json` matches `package.json`, and that every page has the build meta tag and the watcher script.

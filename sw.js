@@ -2,10 +2,10 @@
 'use strict';
 
 // Increment this name whenever a deployed release changes cached assets.
-var CACHE_NAME = 'pixbindu-shell-v6';
+var CACHE_NAME = 'pixbindu-shell-3.2.1-686d5e8';
 var APP_FILES = [
   './', './index.html', './about.html', './manifest.webmanifest',
-  './assets/base.css', './assets/app.js',
+  './assets/base.css', './assets/app.js', './assets/build-watch.js',
   './tools/photo/', './tools/photo/index.html', './tools/photo/photo.js',
   './tools/lekh/', './tools/lekh/index.html', './tools/lekh/lekh.js', './tools/lekh/krutidev.js',
   './tools/udhaar/', './tools/udhaar/index.html', './tools/udhaar/data.js', './tools/udhaar/udhaar.js',
@@ -33,6 +33,10 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // The build stamp is how an open tab learns a newer build is live, so it must
+  // always come from the network and never be stored.
+  if (url.pathname.indexOf('/assets/version.json') >= 0) return;
+
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(function (response) {
       var copy = response.clone();
@@ -49,12 +53,17 @@ self.addEventListener('fetch', function (event) {
 
   event.respondWith(caches.match(request).then(function (cached) {
     if (cached) return cached;
-    return fetch(request).then(function (response) {
-      if (response && response.ok) {
-        var copy = response.clone();
-        caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
-      }
-      return response;
+    // A stamped URL (app.js?v=<build>) is a new cache key; fall back to the
+    // precached copy of the same file so offline use still works.
+    return caches.match(request, { ignoreSearch: true }).then(function (fallback) {
+      if (fallback) return fallback;
+      return fetch(request).then(function (response) {
+        if (response && response.ok) {
+          var copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
+        }
+        return response;
+      });
     });
   }));
 });

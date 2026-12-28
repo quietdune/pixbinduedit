@@ -1,4 +1,4 @@
-# PixBindu Edit 3.2.0
+# PixBindu Edit 3.2.1
 
 PixBindu Edit is a free, local-first collection of browser tools. It uses original project HTML, CSS and JavaScript with browser-native APIs; there are no runtime package dependencies, remote fonts, CDNs, analytics scripts, paid APIs or external editor embeds.
 
@@ -48,7 +48,31 @@ Node.js 18 or newer is needed only for the optional source checks:
 ```sh
 npm test
 npm run check
+npm run stamp     # before a release: writes the build id into every page
 ```
+
+## Build stamp and update watcher
+
+A browser can keep showing an old version after a deployment: the service
+worker serves cached files first, and the HTML URLs carry no version. Three
+things fix that:
+
+- `npm run stamp` (`scripts/stamp-build.mjs`) writes `assets/version.json`
+  (version, commit, build id, time), adds `<meta name="pbd-build">` to every
+  page, puts `?v=<version>-<commit>` on every local `.js`/`.css` URL (a new
+  cache key on each release) and sets the service worker cache name to the
+  same build id.
+- `assets/build-watch.js` runs on every page: it reads `version.json` with
+  `cache: 'no-store'`, compares it with the page's build id, and when a newer
+  build is live shows a **Refresh now** notice that clears Cache Storage,
+  unregisters the old worker and reloads. It also sends
+  `<id>.pixbinduedit.pages.dev` (a frozen deployment address) to the canonical
+  domain.
+- `_headers` makes HTML and `version.json` revalidate (`no-cache` /
+  `no-store`) so a deploy is visible on the next page load.
+
+The footer build stamp is painted from `version.json` once it loads, so it
+always names the build the edge is serving.
 
 No `npm install` is required. Tests cover Krutidev conversion (including a verified mapping corpus), sprite project validation, per-frame GIF delays, typing metrics, ledger backup and CSV import validation, and CSV formula-injection handling. The integrity checker validates JavaScript syntax, HTML IDs, local references, PWA assets and the absence of remote runtime asset references.
 
