@@ -2,7 +2,7 @@
 'use strict';
 
 // Increment this name whenever a deployed release changes cached assets.
-var CACHE_NAME = 'pixbindu-shell-v3';
+var CACHE_NAME = 'pixbindu-shell-v5';
 var APP_FILES = [
   './', './index.html', './about.html', './manifest.webmanifest',
   './assets/base.css', './assets/app.js',
@@ -11,7 +11,7 @@ var APP_FILES = [
   './tools/udhaar/', './tools/udhaar/index.html', './tools/udhaar/data.js', './tools/udhaar/udhaar.js',
   './tools/sprite/', './tools/sprite/index.html', './tools/sprite/sprite.js', './tools/sprite/gif.js', './tools/sprite/project.js',
   './tools/typing/', './tools/typing/index.html', './tools/typing/typing.js', './tools/typing/passages.js', './tools/typing/metrics.js',
-  './icons/icon-192.png', './icons/icon-512.png'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/favicon-32.png', './assets/brand-mark.png'
 ];
 
 self.addEventListener('install', function (event) {

@@ -1,8 +1,10 @@
 {
   "name": "pixbindu-edit",
-  "version": "3.0.0",
-  "description": "Free, offline-first everyday tools built with original browser-native code.",
-  "engines": { "node": ">=18" },
+  "version": "3.1.0",
+  "description": "Free, privacy-first everyday tools with local photo editing and browser-native processing.",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "check": "node scripts/check-project.js",
     "test": "node --test"

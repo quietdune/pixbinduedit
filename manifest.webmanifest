@@ -7,11 +7,70 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#f4f6fa",
   "theme_color": "#17233d",
+  "categories": [
+    "utilities",
+    "productivity",
+    "photo"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chhavi Photo Studio",
+      "short_name": "Chhavi",
+      "url": "./tools/photo/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Lekh Hindi Text Tools",
+      "short_name": "Lekh",
+      "url": "./tools/lekh/"
+    },
+    {
+      "name": "Khata Ledger",
+      "short_name": "Khata",
+      "url": "./tools/udhaar/"
+    },
+    {
+      "name": "Chalchitra Sprite Animator",
+      "short_name": "Chalchitra",
+      "url": "./tools/sprite/"
+    },
+    {
+      "name": "Akshar Typing Test",
+      "short_name": "Akshar",
+      "url": "./tools/typing/"
+    }
   ]
 }

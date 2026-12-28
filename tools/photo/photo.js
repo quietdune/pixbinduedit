@@ -25,12 +25,16 @@
     editor: $('#editor'), stage: $('#stage'), cv: $('#stageCanvas'),
     zoom: $('#zoom'), rotate: $('#rotate'), reset: $('#reset'), change: $('#change'),
     preview: $('#preview'), sizeText: $('#sizeText'), dimText: $('#dimText'),
+    brightness: $('#brightness'), contrast: $('#contrast'), saturation: $('#saturation'), warmth: $('#warmth'),
+    brightnessValue: $('#brightnessValue'), contrastValue: $('#contrastValue'), saturationValue: $('#saturationValue'), warmthValue: $('#warmthValue'),
+    looks: $('#looks'), resetAdjustments: $('#resetAdjustments'),
     status: $('#status'), download: $('#download'), quality: $('#quality')
   };
 
   var state = {
     src: null, iw: 0, ih: 0,       // the loaded image (Image or canvas)
     zoom: 1, ox: 0, oy: 0,          // pan/zoom in stage CSS pixels
+    adjustments: { brightness: 100, contrast: 100, saturation: 100, warmth: 0 },
     stageW: 0, stageH: 0, dpr: 1,
     spec: null, out: null, outUrl: null, fileName: 'photo.jpg',
     encoding: false, pending: false
@@ -89,6 +93,7 @@
         return;
       }
       state.src = img; state.iw = img.naturalWidth; state.ih = img.naturalHeight;
+      setLook('original');
       state.fileName = (file.name || 'photo').replace(/\.[^.]+$/, '');
       el.drop.classList.add('hidden');
       el.editor.classList.remove('hidden');
@@ -156,6 +161,50 @@
     clampPan();
     draw();
   }
+  function filterString() {
+    var a = state.adjustments;
+    return 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%) sepia(' + a.warmth + '%)';
+  }
+
+  // CanvasRenderingContext2D.filter is not supported in every browser yet.
+  // This pixel-based fallback keeps the same local controls working there.
+  function applyPixelAdjustments(ctx, canvas) {
+    var a = state.adjustments;
+    if (a.brightness === 100 && a.contrast === 100 && a.saturation === 100 && a.warmth === 0) return;
+    var image;
+    try { image = ctx.getImageData(0, 0, canvas.width, canvas.height); }
+    catch (err) { throw new Error('This browser could not read the edited pixels'); }
+    var pixels = image.data;
+    var brightness = a.brightness / 100;
+    var contrast = a.contrast / 100;
+    var saturation = a.saturation / 100;
+    var warmth = a.warmth / 100;
+    for (var i = 0; i < pixels.length; i += 4) {
+      var r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      // Preserve the white crop/export background instead of tinting it.
+      if (r === 255 && g === 255 && b === 255 && pixels[i + 3] === 255) continue;
+      r = (r * brightness - 128) * contrast + 128;
+      g = (g * brightness - 128) * contrast + 128;
+      b = (b * brightness - 128) * contrast + 128;
+      var luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      r = luma + (r - luma) * saturation;
+      g = luma + (g - luma) * saturation;
+      b = luma + (b - luma) * saturation;
+      if (warmth > 0) {
+        var sr = 0.393 * r + 0.769 * g + 0.189 * b;
+        var sg = 0.349 * r + 0.686 * g + 0.168 * b;
+        var sb = 0.272 * r + 0.534 * g + 0.131 * b;
+        r += (sr - r) * warmth;
+        g += (sg - g) * warmth;
+        b += (sb - b) * warmth;
+      }
+      pixels[i] = Math.max(0, Math.min(255, Math.round(r)));
+      pixels[i + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      pixels[i + 2] = Math.max(0, Math.min(255, Math.round(b)));
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+
   function draw() {
     if (!state.src) return;
     var ctx = el.cv.getContext('2d');
@@ -166,7 +215,11 @@
     var s = coverScale() * state.zoom;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
+    var nativeFilter = 'filter' in ctx;
+    if (nativeFilter) ctx.filter = filterString();
     ctx.drawImage(state.src, state.ox, state.oy, state.iw * s, state.ih * s);
+    if (nativeFilter) ctx.filter = 'none';
+    else applyPixelAdjustments(ctx, el.cv);
   }
 
   if (window.ResizeObserver) {
@@ -245,6 +298,61 @@
     clampPan(); draw(); scheduleEncode();
   });
 
+  // ---------------------------------------------------------- photo looks --
+  var LOOKS = {
+    original: { brightness: 100, contrast: 100, saturation: 100, warmth: 0 },
+    natural:  { brightness: 103, contrast: 104, saturation: 108, warmth: 3 },
+    vivid:    { brightness: 102, contrast: 115, saturation: 132, warmth: 0 },
+    warm:     { brightness: 104, contrast: 105, saturation: 112, warmth: 18 },
+    mono:     { brightness: 100, contrast: 108, saturation: 0, warmth: 0 }
+  };
+
+  function syncAdjustmentControls() {
+    ['brightness', 'contrast', 'saturation', 'warmth'].forEach(function (key) {
+      el[key].value = state.adjustments[key];
+      el[key + 'Value'].textContent = state.adjustments[key] + '%';
+    });
+  }
+
+  function setLook(name) {
+    var look = LOOKS[name];
+    if (!look) return;
+    state.adjustments = {
+      brightness: look.brightness, contrast: look.contrast,
+      saturation: look.saturation, warmth: look.warmth
+    };
+    syncAdjustmentControls();
+    PBD.$$('#looks button[data-look]').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.dataset.look === name ? 'true' : 'false');
+    });
+    draw();
+    scheduleEncode();
+  }
+
+  function customAdjustment() {
+    state.adjustments = {
+      brightness: +el.brightness.value,
+      contrast: +el.contrast.value,
+      saturation: +el.saturation.value,
+      warmth: +el.warmth.value
+    };
+    ['brightness', 'contrast', 'saturation', 'warmth'].forEach(function (key) {
+      el[key + 'Value'].textContent = state.adjustments[key] + '%';
+    });
+    PBD.$$('#looks button[data-look]').forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+    draw();
+    scheduleEncode();
+  }
+
+  el.looks.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-look]');
+    if (button) setLook(button.dataset.look);
+  });
+  [el.brightness, el.contrast, el.saturation, el.warmth].forEach(function (input) {
+    input.addEventListener('input', customAdjustment);
+  });
+  el.resetAdjustments.addEventListener('click', function () { setLook('original'); });
+
   // ------------------------------------------------------------ encoding --
   function toBlob(canvas, q) {
     return new Promise(function (resolve, reject) {
@@ -265,8 +373,12 @@
       var ctx = c.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sp.w, sp.h);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      var nativeFilter = 'filter' in ctx;
+      if (nativeFilter) ctx.filter = filterString();
       var s = coverScale() * state.zoom;
       ctx.drawImage(state.src, -state.ox / s, -state.oy / s, state.stageW / s, state.stageH / s, 0, 0, sp.w, sp.h);
+      if (nativeFilter) ctx.filter = 'none';
+      else applyPixelAdjustments(ctx, c);
 
       var maxB = sp.max * 1024, minB = sp.min * 1024;
       var smallest = el.quality.value === 'small';
@@ -356,5 +468,7 @@
   });
 
   // ---------------------------------------------------------------- start --
+  syncAdjustmentControls();
   applySpec();
+  window.addEventListener('pagehide', function () { if (state.outUrl) URL.revokeObjectURL(state.outUrl); });
 })();

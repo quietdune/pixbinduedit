@@ -15,16 +15,7 @@
   var run = { active: false, startedAt: 0, endedAt: null, timer: null, target: '', durationSec: 120 };
   var spans = [];
 
-  // Treat a visible Devanagari cluster (base + matras/marks) as one character.
-  // This keeps scoring readable for Hindi and other combining-script input.
-  function charsOf(value) {
-    var text = String(value || '').normalize('NFC');
-    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-      var segmenter = new Intl.Segmenter('hi', { granularity: 'grapheme' });
-      return Array.from(segmenter.segment(text), function (part) { return part.segment; });
-    }
-    return Array.from(text);
-  }
+  function charsOf(value) { return PBDTypingMetrics.graphemes(value); }
 
   // -------------------------------------------------------------- setup --
   PBDTyping.passages.forEach(function (p) {

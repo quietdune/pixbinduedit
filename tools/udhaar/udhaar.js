@@ -9,7 +9,7 @@
   var db = PBD.store.get(KEY, { customers: [] });
   if (!db || !Array.isArray(db.customers)) db = { customers: [] };
 
-  var ui = { view: 'list', custId: null, query: '', filter: 'all', entryType: 'gave', editingId: null };
+  var ui = { view: 'list', custId: null, query: '', filter: 'all', entryType: 'gave', editingId: null, editingEntryId: null };
 
   var el = {
     listView: $('#listView'), detailView: $('#detailView'),
@@ -21,7 +21,7 @@
     editCust: $('#editCust'), delCust: $('#delCust'), addEntry: $('#addEntry'), wa: $('#wa'), entries: $('#entries'),
     dlgCustomer: $('#dlgCustomer'), formCustomer: $('#formCustomer'), custDlgTitle: $('#custDlgTitle'),
     fName: $('#fName'), fPhone: $('#fPhone'), custCancel: $('#custCancel'),
-    dlgEntry: $('#dlgEntry'), formEntry: $('#formEntry'), entryType: $('#entryType'),
+    dlgEntry: $('#dlgEntry'), formEntry: $('#formEntry'), entryType: $('#entryType'), entryDlgTitle: $('#entryDlgTitle'), entrySave: $('#entrySave'),
     fAmount: $('#fAmount'), fNote: $('#fNote'), fDate: $('#fDate'), entryCancel: $('#entryCancel')
   };
 
@@ -151,6 +151,12 @@
       amt.className = 'e-amt ' + (e.type === 'gave' ? 'gave' : 'got');
       amt.textContent = (e.type === 'gave' ? '+' : '−') + PBD.money(e.amount);
 
+      var actions = document.createElement('div'); actions.className = 'entry-actions';
+      var edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'entry-edit'; edit.textContent = 'Edit';
+      edit.setAttribute('aria-label', 'Edit entry: ' + (e.note || PBD.money(e.amount)));
+      edit.addEventListener('click', function () { openEntryDialog(e); });
+
       var x = document.createElement('button');
       x.type = 'button'; x.className = 'x'; x.textContent = '✕';
       x.title = 'Delete entry';
@@ -160,8 +166,9 @@
         c.entries = c.entries.filter(function (z) { return z.id !== e.id; });
         save(); renderDetail();
       });
+      actions.appendChild(edit); actions.appendChild(x);
 
-      row.appendChild(main); row.appendChild(amt); row.appendChild(x);
+      row.appendChild(main); row.appendChild(amt); row.appendChild(actions);
       el.entries.appendChild(row);
     });
   }
@@ -206,14 +213,20 @@
     save(); closeDetail(); PBD.toast('Customer deleted');
   });
 
-  el.addEntry.addEventListener('click', function () {
-    ui.entryType = 'gave';
-    setEntryType('gave');
-    el.fAmount.value = ''; el.fNote.value = ''; el.fDate.value = PBD.today();
+  function openEntryDialog(entry) {
+    ui.editingEntryId = entry ? entry.id : null;
+    el.entryDlgTitle.textContent = entry ? 'Edit entry' : 'Add entry';
+    el.entrySave.textContent = entry ? 'Update entry' : 'Save entry';
+    setEntryType(entry ? entry.type : 'gave');
+    el.fAmount.value = entry ? String(entry.amount) : '';
+    el.fNote.value = entry ? (entry.note || '') : '';
+    el.fDate.value = entry ? entry.date : PBD.today();
     el.dlgEntry.showModal();
     setTimeout(function () { el.fAmount.focus(); }, 30);
-  });
-  el.entryCancel.addEventListener('click', function () { el.dlgEntry.close(); });
+  }
+
+  el.addEntry.addEventListener('click', function () { openEntryDialog(null); });
+  el.entryCancel.addEventListener('click', function () { ui.editingEntryId = null; el.dlgEntry.close(); });
 
   function setEntryType(t) {
     ui.entryType = t;
@@ -230,15 +243,29 @@
     ev.preventDefault();
     var c = byId(ui.custId);
     var amount = Math.round(+el.fAmount.value);
-    if (!c || !isFinite(amount) || amount <= 0) { PBD.toast('Enter an amount greater than zero'); return; }
-    c.entries.push({
-      id: PBD.uid(), amount: amount, type: ui.entryType,
-      note: el.fNote.value.trim(), date: el.fDate.value || PBD.today()
-    });
+    var date = el.fDate.value || PBD.today();
+    var parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T00:00:00Z') : null;
+    var validDate = parsedDate && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+    if (!c || !isFinite(amount) || amount <= 0 || amount > 1000000000) { PBD.toast('Enter an amount from ₹1 to ₹1,000,000,000'); return; }
+    if (!validDate) { PBD.toast('Choose a valid date'); return; }
+    var existing = ui.editingEntryId ? c.entries.filter(function (entry) { return entry.id === ui.editingEntryId; })[0] : null;
+    if (ui.editingEntryId && !existing) { PBD.toast('This entry could not be found'); return; }
+    if (existing) {
+      existing.amount = amount;
+      existing.type = ui.entryType;
+      existing.note = el.fNote.value.trim();
+      existing.date = date;
+    } else {
+      c.entries.push({
+        id: PBD.uid(), amount: amount, type: ui.entryType,
+        note: el.fNote.value.trim(), date: date
+      });
+    }
     save();
+    ui.editingEntryId = null;
     el.dlgEntry.close();
     renderDetail();
-    PBD.toast(ui.entryType === 'gave' ? 'Udhaar recorded' : 'Payment recorded');
+    PBD.toast(existing ? 'Entry updated' : (ui.entryType === 'gave' ? 'Udhaar recorded' : 'Payment recorded'));
   });
 
   // ------------------------------------------------------ backup / import --

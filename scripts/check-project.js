@@ -36,11 +36,16 @@ for (const file of htmlFiles) {
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   report(duplicates.length === 0, 'Unique HTML ids: ' + path.relative(root, file));
 
-  const assets = Array.from(source.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css|webmanifest)(?:[?#][^"']*)?)["']/g), (match) => match[1]);
+  const assets = Array.from(source.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css|webmanifest|png|svg|ico)(?:[?#][^"']*)?)["']/g), (match) => match[1]);
   for (const asset of assets) {
     const clean = asset.split(/[?#]/)[0];
     const resolved = path.resolve(path.dirname(file), clean);
     report(fs.existsSync(resolved), 'Local asset ' + asset + ' in ' + path.relative(root, file));
+  }
+  const runtimeTags = Array.from(source.matchAll(/<(?:script|img)\b[^>]*(?:src)=['\"]([^'\"]+)['\"][^>]*>|<link\b[^>]*rel=['\"](?:stylesheet|icon|manifest|apple-touch-icon)['\"][^>]*href=['\"]([^'\"]+)['\"][^>]*>/gi));
+  for (const match of runtimeTags) {
+    const uri = match[1] || match[2] || '';
+    report(!/^https?:\/\//i.test(uri) && !uri.startsWith('//'), 'No external runtime asset: ' + uri + ' in ' + path.relative(root, file));
   }
 }
 
@@ -67,6 +72,14 @@ for (const item of precache) {
   if (item.endsWith('/')) continue;
   report(fs.existsSync(path.resolve(root, item)), 'Offline asset exists: ' + item);
 }
+
+const headersPath = path.join(root, '_headers');
+if (fs.existsSync(headersPath)) {
+  const headers = fs.readFileSync(headersPath, 'utf8');
+  report(headers.includes("default-src 'self'") && headers.includes("connect-src 'self'") && headers.includes("object-src 'none'"), 'Content Security Policy is self-hosted and blocks plugins');
+} else report(false, 'Cloudflare Pages security headers are present');
+report(fs.existsSync(path.join(root, 'robots.txt')), 'robots.txt exists');
+report(fs.existsSync(path.join(root, 'sitemap.xml')), 'sitemap.xml exists');
 
 if (failures.length) {
   console.error('\n' + failures.length + ' project check(s) failed.');

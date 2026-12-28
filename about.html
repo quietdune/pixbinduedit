@@ -6,14 +6,23 @@
 <meta name="theme-color" content="#17233d">
 <link rel="manifest" href="manifest.webmanifest">
 <title>About — PixBindu Edit</title>
-<meta name="description" content="What PixBindu Edit is, what each of its five tools can do, how it is built, and its licence.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="How PixBindu Edit works, how local data is handled, the five included tools, and the open-source licence.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="assets/base.css">
+<link rel="canonical" href="https://pixbinduedit.pages.dev/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PixBindu Edit">
+<meta property="og:title" content="About PixBindu Edit">
+<meta property="og:description" content="How PixBindu Edit works, how local data is handled, the five included tools, and the open-source licence.">
+<meta property="og:url" content="https://pixbinduedit.pages.dev/about.html">
+<meta property="og:image" content="https://pixbinduedit.pages.dev/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body data-tool="home">
 
 <header class="topbar">
-  <a class="backlink" href="./">← All tools</a>
+  <a class="brand brand-home" href="./"><img class="brand-mark" src="assets/brand-mark.png" alt="">PixBindu Edit</a>
   <span class="spacer"></span>
   <span class="pill">About</span>
 </header>
@@ -28,13 +37,13 @@
     <h2>What each tool can do</h2>
     <p class="hint">Open a tool from the home page. Each one has its own page and its own colour.</p>
 
-    <h3>Chhavi — Exam Photo Resizer <span class="pill" style="margin-left:6px">photo</span></h3>
+    <h3>Chhavi — Photo Studio & Exam Resizer <span class="pill" style="margin-left:6px">photo</span></h3>
     <ul class="ticks">
       <li>Convenience presets for common exam photo types, plus a <b>Custom</b> option for any width, height and KB range</li>
-      <li>Drag and zoom the photo inside the crop frame, and rotate it 90°</li>
+      <li>Drag and zoom inside the crop frame, rotate the photo, and tune brightness, contrast, colour and warmth with quick looks</li>
       <li>Searches for a real JPEG quality setting inside the requested KB window and warns when the range cannot be reached</li>
       <li>Checks the actual JPEG file size; it never adds fake data to force a size requirement</li>
-      <li>Live preview with the exact size in KB and a green “in range” check</li>
+      <li>Live preview with the exact size in KB and an in-range check; quick photo edits are included in the exported JPG</li>
     </ul>
 
     <hr class="sep">
@@ -53,7 +62,7 @@
     <h3>Khata — Udhaar Ledger <span class="pill" style="margin-left:6px">udhaar</span></h3>
     <ul class="ticks">
       <li>Add customers with an optional phone number</li>
-      <li>Record udhaar given and payments received, with a note and a date</li>
+      <li>Record udhaar given and payments received, with a note and a date; edit or delete an entry later</li>
       <li>See what every customer owes, and the total to collect and to pay back</li>
       <li>Create a payment reminder and share it with the device share sheet or clipboard</li>
       <li>Backup (.json), restore, and export the whole ledger as .csv</li>
@@ -82,13 +91,25 @@
   </section>
 
   <section class="card">
+    <h2>Local privacy and saved data</h2>
+    <ul class="ticks">
+      <li>There are no external photo APIs, analytics scripts, advertising trackers, remote fonts, CDNs or third-party runtime libraries in the app source.</li>
+      <li>Photos opened in Chhavi are decoded and edited in the browser; the app does not upload them to an image service.</li>
+      <li>Khata records, Chalchitra projects, the Akshar best score and appearance preferences are saved in this browser's local storage. They are not synced to another device.</li>
+      <li>The browser still requests the website files from the hosting provider when online; offline caching stores the app shell on this device.</li>
+    </ul>
+    <p class="small muted">Export the Khata backup and any important sprite project before clearing browser data. Clearing local app data cannot be undone.</p>
+    <button id="clearLocalData" class="btn danger" type="button">Clear PixBindu data on this device</button>
+  </section>
+
+  <section class="card">
     <h2>How it is built</h2>
     <ul class="ticks">
       <li>Plain HTML, CSS and JavaScript — no framework, no runtime dependency or build step</li>
       <li>Every tool is one folder under <span class="mono">tools/</span> with its own page and script</li>
       <li>Shared design tokens in <span class="mono">assets/base.css</span>; one accent colour per tool</li>
       <li>A <b>Theme</b> button on every page: Auto, Light or Dark, and six theme colours</li>
-      <li>Installable offline app; data stays in browser storage, with export buttons for backups</li>
+      <li>Installable offline app with a same-origin service worker; local records can be exported for backup</li>
       <li>Version shown in the footer of every page, with built-in source checks and unit tests</li>
     </ul>
   </section>
@@ -103,7 +124,7 @@
     <p class="small muted">PixBindu Edit is MIT licensed. There are no paid features, subscriptions, premium tiers or paid API calls. The repository describes the converter, GIF encoder and tool logic as original project implementations. Character charts and exam preset values are reference data and should be checked against current requirements.</p>
   </section>
 
-  <p class="note">No purchase or account is needed. Export important work regularly because browser storage is local to this device and is not a cloud backup.</p>
+  <p class="note">No purchase or account is needed. Export important work regularly because browser storage is local to this device and is not a cloud backup. Clearing browser site data may also remove saved records.</p>
 </main>
 
 <footer class="foot">

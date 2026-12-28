@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v3.0.0 · 27 Dec 2026';
+  var BUILD = 'v3.1.0 · 28 Dec 2026';
 
   var PBD = {};
 
@@ -188,6 +188,32 @@
   };
 
 
+
+  // Remove only PixBindu-owned keys; never clear unrelated site storage.
+  PBD.clearLocalData = function () {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf('pbd.') === 0) keys.push(key);
+      }
+      keys.forEach(function (key) { localStorage.removeItem(key); });
+      return true;
+    } catch (err) { return false; }
+  };
+
+  function setupLocalDataClear() {
+    var button = document.getElementById('clearLocalData');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      var message = 'This permanently removes PixBindu appearance preferences, Khata records, Chalchitra projects and the Akshar best score from this browser. Export important data first. Continue?';
+      if (!window.confirm(message)) return;
+      if (!PBD.clearLocalData()) { PBD.toast('Could not clear browser storage'); return; }
+      PBD.toast('PixBindu data cleared');
+      setTimeout(function () { window.location.reload(); }, 500);
+    });
+  }
+
   // Search the home-page tools by their visible names and descriptions.
   function setupToolSearch() {
     var input = document.getElementById('toolSearch');
@@ -315,6 +341,7 @@
     buildThemePanel();
     PBD.theme.sync();
     setupToolSearch();
+    setupLocalDataClear();
     setupInstall(document.querySelector('.topbar'));
     registerOfflineWorker();
   }

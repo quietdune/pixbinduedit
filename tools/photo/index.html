@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17233d">
 <link rel="manifest" href="../../manifest.webmanifest">
-<title>Chhavi — Exam Photo Resizer — PixBindu Edit</title>
-<meta name="description" content="Crop and compress a photo or signature to the exact pixel size and KB range an Indian exam form asks for. Runs fully in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Chhavi — Photo Studio & Exam Resizer — PixBindu Edit</title>
+<meta name="description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, resize and JPEG file-size controls. Processed in your browser.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../../icons/icon-192.png">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
   .drop {
@@ -32,20 +33,41 @@
   }
   .outtext { flex: 1 1 180px; }
   .outtext b { font-size: 1.05rem; }
+  .photo-adjustments { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+  .adjust-head { justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .adjust-head h3 { margin-bottom: 3px; }
+  .adjust-head p { margin: 0; max-width: 48ch; }
+  .photo-looks { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .look { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
+  .look[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+  .photo-adjust-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 16px; }
+  .photo-adjust-grid .field { margin-bottom: 8px; }
+  .photo-adjust-grid .field > span { display: flex; justify-content: space-between; gap: 10px; }
+  .photo-adjust-grid output { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .photo-adjust-grid input { width: 100%; }
+  @media (max-width: 520px) { .photo-adjust-grid { grid-template-columns: 1fr; gap: 0; } .adjust-head { flex-direction: column; } }
 </style>
+<link rel="canonical" href="https://pixbinduedit.pages.dev/tools/photo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PixBindu Edit">
+<meta property="og:title" content="Chhavi — Photo Studio and Exam Photo Resizer — PixBindu Edit">
+<meta property="og:description" content="Edit a photo with local brightness, contrast, colour looks, crop, rotate, resize and JPEG file-size controls. Processed in your browser.">
+<meta property="og:url" content="https://pixbinduedit.pages.dev/tools/photo/">
+<meta property="og:image" content="https://pixbinduedit.pages.dev/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body data-tool="photo">
 
 <header class="topbar">
-  <a class="backlink" href="../../">← All tools</a>
+  <a class="brand brand-home" href="../../"><img class="brand-mark" src="../../assets/brand-mark.png" alt="">PixBindu Edit</a>
   <span class="spacer"></span>
   <span class="pill">Nothing is uploaded</span>
 </header>
 
 <main class="wrap narrow">
   <section class="hero">
-    <h1>Chhavi <span class="tagline">Exam Photo Resizer</span></h1>
-    <p>Pick your exam's requirement, drop in a photo or signature, and get a file at the exact pixel size and KB range. The image is processed on your device and is never sent anywhere.</p>
+    <h1>Chhavi <span class="tagline">Photo Studio & Exam Resizer</span></h1>
+    <p>Make quick photo improvements, crop and rotate, then export a clean JPG. For forms, choose an exam preset or enter the exact dimensions and KB range. Processing stays in your browser.</p>
   </section>
 
   <section class="card">
@@ -56,10 +78,10 @@
       <select id="preset"></select>
     </label>
     <div id="custom" class="row hidden">
-      <label class="field grow"><span>Width (px)</span><input id="cw" type="number" min="16" max="2000" value="200"></label>
-      <label class="field grow"><span>Height (px)</span><input id="ch" type="number" min="16" max="2000" value="230"></label>
-      <label class="field grow"><span>Min size (KB)</span><input id="cmin" type="number" min="0" max="2000" value="20"></label>
-      <label class="field grow"><span>Max size (KB)</span><input id="cmax" type="number" min="1" max="5000" value="50"></label>
+      <label class="field grow"><span>Width (px)</span><input id="cw" type="number" min="16" max="4000" value="200"></label>
+      <label class="field grow"><span>Height (px)</span><input id="ch" type="number" min="16" max="4000" value="230"></label>
+      <label class="field grow"><span>Min size (KB)</span><input id="cmin" type="number" min="0" max="5000" value="20"></label>
+      <label class="field grow"><span>Max size (KB)</span><input id="cmax" type="number" min="1" max="10000" value="50"></label>
     </div>
     <p id="specText" class="small muted" style="margin-top:4px"></p>
     <label class="field" style="margin-top:12px;margin-bottom:0">
@@ -73,7 +95,7 @@
 
   <section class="card">
     <h2>2 · Image</h2>
-    <div id="drop" class="drop" tabindex="0" role="button">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-controls="file" aria-label="Choose a JPG, PNG or WebP photo">
       <strong>Tap to choose a photo</strong><br>or drag and drop it here — JPG, PNG or WebP
     </div>
     <input id="file" type="file" accept="image/jpeg,image/png,image/webp" class="sr">
@@ -88,12 +110,29 @@
       <div class="row">
         <label class="field grow" style="margin-bottom:0">
           <span>Zoom</span>
-          <input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+          <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Photo crop zoom">
         </label>
         <button id="rotate" class="btn sm" type="button">Rotate 90°</button>
-        <button id="reset" class="btn sm" type="button">Reset</button>
+        <button id="reset" class="btn sm" type="button">Reset crop</button>
         <button id="change" class="btn sm" type="button">Change image</button>
       </div>
+
+      <section class="photo-adjustments" aria-labelledby="adjustTitle">
+        <div class="row adjust-head"><div><h3 id="adjustTitle">Quick photo edit</h3><p class="small muted">Adjust the look before saving. Your original file is not overwritten.</p></div><button id="resetAdjustments" class="btn sm" type="button">Reset edits</button></div>
+        <div id="looks" class="photo-looks" role="group" aria-label="Photo looks">
+          <button class="look" type="button" data-look="original" aria-pressed="true">Original</button>
+          <button class="look" type="button" data-look="natural" aria-pressed="false">Natural</button>
+          <button class="look" type="button" data-look="vivid" aria-pressed="false">Vivid</button>
+          <button class="look" type="button" data-look="warm" aria-pressed="false">Warm</button>
+          <button class="look" type="button" data-look="mono" aria-pressed="false">B&W</button>
+        </div>
+        <div class="photo-adjust-grid">
+          <label class="field"><span>Brightness <output id="brightnessValue">100%</output></span><input id="brightness" type="range" min="50" max="150" value="100" step="1"></label>
+          <label class="field"><span>Contrast <output id="contrastValue">100%</output></span><input id="contrast" type="range" min="50" max="150" value="100" step="1"></label>
+          <label class="field"><span>Colour <output id="saturationValue">100%</output></span><input id="saturation" type="range" min="0" max="200" value="100" step="1"></label>
+          <label class="field"><span>Warmth <output id="warmthValue">0%</output></span><input id="warmth" type="range" min="0" max="40" value="0" step="1"></label>
+        </div>
+      </section>
 
       <hr class="sep">
 
@@ -115,10 +154,10 @@
     <h2>What it can do</h2>
     <ul class="ticks">
       <li>Convenience presets for common exam photo types, plus <b>Custom</b> for any width, height and KB range</li>
-      <li>Drag and zoom inside the crop frame, and rotate the photo 90°</li>
+      <li>Drag and zoom inside the crop frame, rotate the image, and apply local brightness, contrast, colour, warmth and quick looks</li>
       <li>Finds a real JPEG quality setting inside the requested KB window when possible, without adding artificial file data</li>
       <li>Live preview with the exact size in KB and an in-range check</li>
-      <li>Nothing is uploaded — the image is processed on your device</li>
+      <li>Photos are processed locally; no external editor, API or image-processing library is loaded</li>
     </ul>
   </section>
 

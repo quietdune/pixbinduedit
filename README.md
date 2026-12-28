@@ -1,72 +1,74 @@
-# PixBindu Edit
+# PixBindu Edit 3.1.0
 
-PixBindu Edit is a free collection of five practical browser tools. It is built with plain HTML, CSS and JavaScript: no framework, no runtime package dependencies, no paid API, no account, no subscription and no premium tier.
+PixBindu Edit is a free, local-first collection of browser tools. It uses original project HTML, CSS and JavaScript with browser-native APIs; there are no runtime package dependencies, remote fonts, CDNs, analytics scripts, paid APIs or external editor embeds.
 
-The tools process files and text on the user's device. Saved records stay in browser storage until the user exports or clears them. The site can be installed as a small application and its pages are cached for offline use after the first successful visit.
+## Included tools
 
-| Tool | What it does |
+| Tool | Purpose |
 | --- | --- |
-| **Chhavi** — Exam Photo Resizer | Crop, resize and compress a photo or signature to a selected pixel size and file-size range. |
-| **Lekh** — Hindi Text Tools | Convert Krutidev 010 text to Unicode and repair common copied-text issues. |
-| **Khata** — Personal Ledger | Track customers, credit, payments and balances; export or restore records. |
-| **Chalchitra** — Sprite Animator | Draw pixel art, animate frames and export GIF or PNG files. |
-| **Akshar** — Hindi Typing Practice | Practise Devanagari typing with live speed, accuracy and a keyboard reference. |
+| **Chhavi — Photo Studio & Exam Resizer** | Crop and rotate a photo, adjust brightness/contrast/colour/warmth, apply quick looks, resize, and target a real JPEG file-size range. |
+| **Lekh — Hindi Text Tools** | Convert Kruti Dev 010 text to Unicode and repair common copied Devanagari issues. |
+| **Khata — Udhaar Ledger** | Track customers, credit, payments and balances; edit entries, export JSON/CSV backups and create shareable reminders. |
+| **Chalchitra — Sprite Animator** | Draw pixel art, manage frames, preview animation and export GIF, PNG sprite sheets or a project file. |
+| **Akshar — Hindi Typing Test** | Practise Devanagari typing with timed passages, speed/accuracy metrics and an Inscript reference chart. |
 
 ## Run locally
 
-Open `index.html` in a modern browser. The core tools do not need a server or build step. Offline installation and service-worker caching are enabled when the project is served from `http://localhost` or a secure website.
+Open `index.html` in a modern browser. Core tools do not need a server or build step. Service-worker installation and offline caching require `http://localhost` or a secure origin.
 
 ## Deploy
 
-Publish the repository root as a static website. There is no build command and no dependency installation required for the website itself. Keep the folder structure unchanged so the relative links and offline worker continue to work.
+Publish the repository root as a static website. No dependency installation or build command is required. The `_headers` file contains Cloudflare Pages-compatible security headers; other static hosts can apply equivalent response headers in their own configuration.
 
 ## Project structure
 
 ```text
-index.html                  home page, tool search and tool cards
-about.html                  feature, privacy and licence information
-manifest.webmanifest        installable-app metadata
-sw.js                       offline cache and navigation fallback
-icons/                      original app icons
-assets/base.css              shared design system and responsive themes
-assets/app.js                storage, downloads, theme, install and shared helpers
-tools/photo/                 exam image crop and compression
-tools/lekh/                 Hindi conversion and text repair
-tools/udhaar/                customer ledger, import validation and exports
-tools/sprite/                pixel drawing, animation, GIF and project validation
-tools/typing/                typing passages, timer, scoring and keyboard chart
-test/                        dependency-free unit tests
-scripts/                     project integrity checks
+index.html, about.html       home page and project/privacy information
+assets/base.css              shared responsive design system
+assets/app.js                storage, downloads, theme, privacy controls and install prompt
+assets/brand-mark.png        local high-resolution brand mark
+icons/                       PWA icons and favicon
+manifest.webmanifest        install metadata and tool shortcuts
+sw.js                        same-origin offline app shell
+_headers                     content security and browser security headers
+robots.txt, sitemap.xml      crawler metadata
+tools/photo/                 photo editing and exam resizer
+tools/lekh/                  Krutidev converter and Unicode repair
+tools/udhaar/                private customer ledger and backup validation
+tools/sprite/                pixel drawing, GIF encoder and project validation
+tools/typing/                typing passages, timer, score and Inscript chart
+test/                         dependency-free unit tests
+scripts/                      source integrity checks
 ```
 
 ## Test and check
 
-Node.js is needed only for the optional source checks; it is not needed to run the site.
+Node.js 18 or newer is needed only for the optional source checks:
 
 ```sh
 npm test
 npm run check
 ```
 
-The tests cover representative Krutidev conversion, unknown-character reporting, sprite project validation, typing score calculation and GIF stream output. The integrity check verifies JavaScript syntax, duplicate HTML IDs, local script/style/manifest references and manifest JSON.
+No `npm install` is required. Tests cover Krutidev conversion, sprite project validation, GIF encoding, typing metrics, ledger import validation and CSV formula-injection handling. The integrity checker validates JavaScript syntax, HTML IDs, local references, PWA assets and the absence of remote runtime asset references.
 
-## Themes and accessibility
+## Privacy and local data
 
-Every page shares a responsive design system. The appearance panel supports Auto, Light and Dark modes and six accent choices. Controls have visible keyboard focus states, touch-friendly sizing and reduced-motion handling. The home page includes tool search.
+- Photos are decoded and edited with browser-native image and canvas APIs; they are not uploaded by the application.
+- Khata data, sprite projects, typing best score and appearance preferences are stored in this browser's `localStorage`.
+- Lekh and photo edits are session-only unless a user downloads the result.
+- The service worker caches same-origin application files for offline use.
+- The site still has to be delivered by a hosting provider. Normal page requests go to that host; this is distinct from uploading a user's photo, text or ledger to a third-party processing API.
+- Use the About page's clear-data control to remove PixBindu-owned `pbd.*` local-storage keys. Export important data first.
 
-## Local data and backups
+Browser storage is device- and browser-profile-specific, not a cloud backup. Clearing browser site data can remove saved records.
 
-- Ledger data: `pbd.udhaar.v1`.
-- Sprite project: `pbd.sprite.v1`.
-- Best typing score: `pbd.typing.best`.
-- Theme and accent: `pbd.theme` and `pbd.accent`.
+## Scope and limitations
 
-Browser storage is local to the current browser profile and is not a cross-device backup. Export important records and projects regularly. The ledger restore flow validates imported records; the sprite editor validates dimensions, frame count and colours before loading a project.
+Chhavi is a fast local photo utility, not a full layer-based desktop editor. It does not currently provide PSD/RAW support, precision masks, advanced retouching, background removal, object removal or generative fill. Such AI/cloud features are intentionally excluded to honour the no-external-service requirement. A future fully local AI workflow would require optional on-device models, substantial downloads, compatibility checks and device-memory safeguards.
 
-## Original implementation notes
-
-The project does not ship a runtime dependency on an external editor, conversion service, database service or AI endpoint. The Krutidev converter and GIF encoder are included as project source files. Reference charts and exam requirement presets are factual reference data; exam notices can change, so users must confirm the latest notice before submitting a photo.
+Exam presets are convenience starting points, not official guarantees. Verify the latest exam notice before submitting a file. Kruti Dev conversion targets the 010 chart; adjacent font versions may differ. Ledger data has no account recovery or cross-device sync.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). The copyright and licence notice must remain with redistributed copies or substantial portions of the project.
+MIT — see `LICENSE`. Preserve the copyright and licence notice when redistributing the project.

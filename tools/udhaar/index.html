@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#17233d">
 <link rel="manifest" href="../../manifest.webmanifest">
 <title>Khata — Udhaar Ledger — PixBindu Edit</title>
-<meta name="description" content="An offline credit ledger for a small shop: who owes what, paid marks and a shareable payment reminder. Data stays in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366f1'/%3E%3Cpath d='M9 23V9h7a5 5 0 010 10h-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="A private local ledger for customer balances, credit, payments, backup, restore and CSV export. No account or server sync.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../../icons/icon-192.png">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
   .sums { display: flex; gap: 10px; }
@@ -41,18 +42,29 @@
   .entry .e-amt { font-weight: 700; white-space: nowrap; }
   .entry .e-amt.got { color: var(--ok); }
   .entry .e-amt.gave { color: var(--warn); }
-  .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; }
+  .entry-actions { display: flex; gap: 4px; align-items: center; }
+  .entry-edit, .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 650; padding: 5px 7px; border-radius: 6px; }
+  .entry-edit:hover { color: var(--accent); background: var(--surface-2); }
+  .x { font-size: 1rem; }
   .x:hover { color: var(--danger); background: var(--danger-soft); }
 
   .empty { text-align: center; padding: 26px 10px; color: var(--muted); }
   .empty b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 4px; }
   .bigbal { font-size: 1.5rem; font-weight: 700; }
 </style>
+<link rel="canonical" href="https://pixbinduedit.pages.dev/tools/udhaar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PixBindu Edit">
+<meta property="og:title" content="Khata — Udhaar Ledger — PixBindu Edit">
+<meta property="og:description" content="A private local ledger for customer balances, credit, payments, backup, restore and CSV export. No account or server sync.">
+<meta property="og:url" content="https://pixbinduedit.pages.dev/tools/udhaar/">
+<meta property="og:image" content="https://pixbinduedit.pages.dev/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 </head>
 <body data-tool="udhaar">
 
 <header class="topbar">
-  <a class="backlink" href="../../">← All tools</a>
+  <a class="brand brand-home" href="../../"><img class="brand-mark" src="../../assets/brand-mark.png" alt="">PixBindu Edit</a>
   <span class="spacer"></span>
   <span class="pill">Saved in this browser</span>
 </header>
@@ -156,21 +168,21 @@
 <!-- entry dialog -->
 <dialog id="dlgEntry">
   <form method="dialog" id="formEntry">
-    <div class="dlg-head"><h3>Add entry</h3></div>
+    <div class="dlg-head"><h3 id="entryDlgTitle">Add entry</h3></div>
     <div class="dlg-body">
       <div class="seg" id="entryType" role="group" aria-label="Entry type">
         <button type="button" data-type="gave" aria-pressed="true">Gave udhaar</button>
         <button type="button" data-type="got" aria-pressed="false">Got payment</button>
       </div>
       <label class="field" style="margin-top:12px"><span>Amount (₹)</span>
-        <input id="fAmount" type="number" min="1" step="1" inputmode="decimal" required>
+        <input id="fAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" required>
       </label>
       <label class="field"><span>Note (optional)</span><input id="fNote" type="text" maxlength="80" placeholder="e.g. 2 kg atta, saman"></label>
       <label class="field"><span>Date</span><input id="fDate" type="date"></label>
     </div>
     <div class="dlg-foot">
       <button class="btn" type="button" id="entryCancel">Cancel</button>
-      <button class="btn primary" type="submit">Save entry</button>
+      <button class="btn primary" id="entrySave" type="submit">Save entry</button>
     </div>
   </form>
 </dialog>

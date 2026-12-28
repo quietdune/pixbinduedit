@@ -92,6 +92,8 @@
     save();
   });
   document.addEventListener('keydown', function (e) {
+    var target = e.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       if (e.shiftKey) el.redo.click(); else el.undo.click();
@@ -465,4 +467,9 @@
   load();
   el.fps.value = state.fps; el.fpsText.textContent = state.fps;
   renderPalette(); renderAll();
+  window.addEventListener('pagehide', function () {
+    clearTimeout(saveTimer);
+    PBD.store.set(KEY, { w: state.w, h: state.h, frames: state.frames, fps: state.fps, palette: PALETTE });
+    stopPlay();
+  });
 })();
