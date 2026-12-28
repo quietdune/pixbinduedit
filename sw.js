@@ -2,7 +2,7 @@
 'use strict';
 
 // Increment this name whenever a deployed release changes cached assets.
-var CACHE_NAME = 'pixbindu-shell-3.3.0-d4e7b2b';
+var CACHE_NAME = 'pixbindu-shell-3.3.0-ea62422';
 var APP_FILES = [
   './', './index.html', './about.html', './manifest.webmanifest',
   './assets/base.css', './assets/app.js', './assets/build-watch.js',
