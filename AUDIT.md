@@ -197,3 +197,17 @@ The UI was rebuilt on the design language of the user's Veridell Indo site (scan
 - **Accents**: `html[data-accent]` families (ocean, violet, amber, forest) replace the old per-tool colours; `html[data-theme]` light/dark/auto unchanged.
 - **Accessibility**: contrast fixes (`--faint` #5f6b82, light `--accent-2` #0e7c7f), token focus ring, skip link on all 7 pages, focusable skip targets, labelled theme dialog, Enter in the search box.
 - Two review sub-agents audited screenshots and behaviour; their findings (alignment, orphan grid cell, mobile masthead, card rhythm across wrappers, contrast, focus) were fixed and re-checked.
+
+
+## 14. Version 3.3.1 — service worker stale-CSS bug fixed
+
+After the 3.3.0 deploy a page could show new HTML with the previous build's CSS (the home page looked unstyled: huge logo and search icon, no search box). Cause: the 3.2.1 worker answered a stamped request (`base.css?v=3.3.0-…`) through `caches.match(request, { ignoreSearch: true })`, which matched the old build's cached unversioned file.
+
+Fixes:
+- `sw.js`: exact cache match only (no `ignoreSearch`); the precache list now carries the same `?v=<build>` stamp as the HTML, so a request hits its own build or goes to the network.
+- `sw.js` activate: after the old caches are deleted and the new worker claims clients, open pages are reloaded (`WindowClient.navigate`, or a `pbd-build-reload` message) so document and files are always one build.
+- `scripts/stamp-build.mjs`: stamps the `APP_FILES` list in `sw.js`.
+- `scripts/check-project.js`: strips the query before checking precached files exist.
+- `assets/build-watch.js`: reloads on the `pbd-build-reload` message.
+
+Verified locally by reproducing the sequence: 3.2.1 worker active → deploy 3.3.1 → first load mixed → within ~2 s the new worker activates, old cache deleted, page reloaded, `.search-box` radius 22px. Fresh visit, reload and offline reload all render correctly.

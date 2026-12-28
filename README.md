@@ -1,4 +1,4 @@
-# PixBindu Edit 3.3.0
+# PixBindu Edit 3.3.1
 
 PixBindu Edit is a free, local-first collection of browser tools. It uses original project HTML, CSS and JavaScript with browser-native APIs; there are no runtime package dependencies, remote fonts, CDNs, analytics scripts, paid APIs or external editor embeds.
 

@@ -71,7 +71,13 @@ for (const file of files) {
    installs a fresh cache and drops the old one. */
 const swPath = join(ROOT, 'sw.js');
 const sw = await readFile(swPath, 'utf8');
-const swNext = sw.replace(/var CACHE_NAME = '[^']*';/, "var CACHE_NAME = 'pixbindu-shell-" + build + "';");
+const swNext = sw
+  .replace(/var CACHE_NAME = '[^']*';/, "var CACHE_NAME = 'pixbindu-shell-" + build + "';")
+  // The precache list carries the same ?v=<build> stamp as the HTML, so a
+  // stamped request matches its own build's cache entry (exact match only).
+  .replace(/var APP_FILES = \[([\s\S]*?)\];/, function (whole, body) {
+    return 'var APP_FILES = [' + body.replace(/'\.\/([^']+\.(?:js|css))'/g, "'./$1?v=" + build + "'") + '];';
+  });
 if (swNext !== sw) await writeFile(swPath, swNext);
 
 await writeFile(join(ROOT, 'assets/version.json'),

@@ -86,7 +86,9 @@ const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const precache = Array.from(worker.matchAll(/'\.\/([^']+)'/g), (match) => match[1]);
 for (const item of precache) {
   if (item.endsWith('/')) continue;
-  report(fs.existsSync(path.resolve(root, item)), 'Offline asset exists: ' + item);
+  // the precache list carries the same ?v=<build> stamp as the HTML
+  const clean = item.split('?')[0];
+  report(fs.existsSync(path.resolve(root, clean)), 'Offline asset exists: ' + item);
 }
 
 const headersPath = path.join(root, '_headers');

@@ -87,6 +87,14 @@
     }
   }
 
+  // A new worker taking over asks open pages to reload (it reloads them itself
+  // through WindowClient.navigate where that exists).
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', function (event) {
+      if (event.data && event.data.type === 'pbd-build-reload') window.location.reload();
+    });
+  }
+
   checkForUpdate();
   window.setInterval(checkForUpdate, 60000);
   window.addEventListener('focus', checkForUpdate);
