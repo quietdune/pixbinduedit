@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PixBindu Edit — small tools that just work</title>
 <meta name="description" content="Five useful browser tools for photo editing, Hindi text conversion, shop ledgers, pixel animation and Hindi typing practice. Works offline after the first visit; no third-party runtime services.">
-<meta name="theme-color" content="#17233d">
-<meta name="pbd-build" content="3.2.1-b495e55">
+<meta name="theme-color" content="#f4f6fc">
 <meta name="application-name" content="PixBindu Edit">
+<meta name="pbd-build" content="3.3.0-d4e7b2b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="assets/base.css?v=3.2.1-b495e55">
+<link rel="stylesheet" href="assets/base.css?v=3.3.0-d4e7b2b">
 <link rel="canonical" href="https://pixbinduedit.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PixBindu Edit">
@@ -23,23 +23,44 @@
 </head>
 <body data-tool="home">
 
+<a class="skip-link" href="#tools">Skip to the tools</a>
+
 <header class="topbar">
-  <a class="brand" href="./"><img class="brand-mark" src="assets/brand-mark.png" alt="">PixBindu Edit</a>
+  <a class="brand brand-home" href="./">
+    <img class="brand-mark" src="assets/brand-mark.png" alt="">
+    <span class="brand-text"><strong>PixBindu Edit</strong><small>Everyday tools, on your device.</small></span>
+  </a>
   <span class="spacer"></span>
-  <a class="backlink" href="about.html">About</a>
+  <nav class="primary-nav" aria-label="Main">
+    <a href="#tools" aria-current="page">Tools</a>
+    <a href="about.html">About</a>
+  </nav>
 </header>
 
-<main class="wrap">
-  <section class="hero home-hero">
+<main id="main" class="wrap page-frame">
+  <section class="home-layout" aria-label="Welcome to PixBindu Edit">
     <div class="home-kicker"><span class="status-dot"></span> Free · Private · Works offline</div>
-    <h1>Everyday tools.<br><span class="grad">Made for real life.</span></h1>
-    <p lang="hi">छोटे-बड़े रोज़मर्रा के काम, एक ही जगह। फोटो एडिट करें, हिंदी टेक्स्ट सुधारें, हिसाब रखें और अभ्यास करें—आपकी फाइलें आपके डिवाइस पर ही रहती हैं।</p>
-    <div class="home-benefits"><span>Always free</span><span>No third-party runtime libraries</span><span>Local processing</span></div>
+    <h1 class="home-title">Everyday tools.<br><span>Made for real life.</span></h1>
+    <p class="home-intro" lang="hi">छोटे-बड़े रोज़मर्रा के काम, एक ही जगह। फोटो एडिट करें, हिंदी टेक्स्ट सुधारें, हिसाब रखें, पिक्सेल आर्ट बनाएँ और टाइपिंग का अभ्यास करें — आपकी फाइलें आपके डिवाइस पर ही रहती हैं।</p>
+
+    <div class="search-box" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="toolSearch" type="search" placeholder="Search tools…" autocomplete="off" aria-label="Search tools">
+      <button id="searchGo" type="button">Search</button>
+    </div>
+    <div class="search-hints" id="searchHints">
+      <span>Try</span>
+      <button class="chip" type="button" data-q="photo">Photo</button>
+      <button class="chip" type="button" data-q="hindi">Hindi</button>
+      <button class="chip" type="button" data-q="ledger">Ledger</button>
+      <button class="chip" type="button" data-q="sprite">Sprite</button>
+      <button class="chip" type="button" data-q="typing">Typing</button>
+    </div>
   </section>
 
-  <div class="tool-discovery">
-    <div><h2>Choose your tool</h2><p class="muted small">Five focused tools, ready when you need them.</p></div>
-    <label class="tool-search"><span class="sr">Search tools</span><input id="toolSearch" type="search" placeholder="Search tools…" autocomplete="off"></label>
+  <div class="section-heading" id="tools" tabindex="-1">
+    <h2>Choose your tool</h2>
+    <small>Five focused tools, ready when you need them.</small>
   </div>
   <div class="toolgrid" id="toolGrid">
 
@@ -87,6 +108,7 @@
     </a>
 
   </div>
+  <p id="noToolResults" class="small muted" hidden>No matching tools. Try another search.</p>
 
   <section class="about" id="about">
     <h2>Your tools. Your device. No fees.</h2>
@@ -105,15 +127,38 @@
   <p class="note">Saved data lives only in this browser. Use a tool's own export button (backup, save project, download) to keep a copy.</p>
 </main>
 
-<footer class="foot">
-  <span>PixBindu Edit</span>
-  <span>·</span>
-  <span data-build></span>
-  <span>·</span>
-  <a href="about.html">About</a>
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <img src="assets/brand-mark.png" alt="" width="34" height="34">
+      <strong>PixBindu Edit</strong>
+      <p>Free, private everyday tools that run in your browser — no account, no upload.</p>
+    </div>
+    <div>
+      <strong>Tools</strong>
+      <a href="tools/photo/">Chhavi — Photo Studio</a>
+      <a href="tools/lekh/">Lekh — Hindi Text</a>
+      <a href="tools/udhaar/">Khata — Udhaar Ledger</a>
+      <a href="tools/sprite/">Chalchitra — Sprite Animator</a>
+      <a href="tools/typing/">Akshar — Typing Test</a>
+    </div>
+    <div>
+      <strong>Project</strong>
+      <a href="about.html">About</a>
+      <a href="about.html#privacy">Privacy &amp; local data</a>
+      <a href="about.html#accuracy">Accuracy notes</a>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <span>PixBindu Edit</span>
+    <span>·</span>
+    <span data-build></span>
+    <span>·</span>
+    <a href="about.html">About</a>
+  </div>
 </footer>
 
-<script src="assets/app.js?v=3.2.1-b495e55"></script>
-<script src="assets/build-watch.js?v=3.2.1-b495e55"></script>
+<script src="assets/app.js?v=3.3.0-d4e7b2b"></script>
+<script src="assets/build-watch.js?v=3.3.0-d4e7b2b"></script>
 </body>
 </html>

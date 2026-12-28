@@ -186,3 +186,14 @@ The same approach the Veridell Indo site uses was added:
 - `sw.js`: never caches `version.json`, and falls back to `ignoreSearch` matching so stamped URLs still work offline.
 - `_headers`: `no-cache` for HTML, `/tools/*` and `/sw.js`; `no-store` for `assets/version.json`.
 - `scripts/check-project.js`: checks `version.json` matches `package.json`, and that every page has the build meta tag and the watcher script.
+
+
+## 13. Version 3.3.0 — Veridell Indo design system applied
+
+The UI was rebuilt on the design language of the user's Veridell Indo site (scanned: `assets/css/design/tokens.css`, `reconstruction.css`, `brand-refresh.css`, `index.html`):
+
+- **Tokens**: light `--bg #f4f6fc`, `--surface #fff`, `--ink #18233a`, `--muted #5c6880`, `--line #dce3f3`, `--accent #315ed8`, `--accent-deep #2447b8`, `--accent-2 #0e7c7f`; dark `--bg #111827`, `--surface #1b263a`, `--ink #eef3ff`, `--accent #8ba7ff`; radii 16/12/14/999, soft shadows.
+- **Structure**: glass masthead with two-line brand + primary nav, home-layout with kicker / display title / intro, rounded search box with Search button and suggestion chips, section heading, tool cards with pastel corner tiles, three-column site footer.
+- **Accents**: `html[data-accent]` families (ocean, violet, amber, forest) replace the old per-tool colours; `html[data-theme]` light/dark/auto unchanged.
+- **Accessibility**: contrast fixes (`--faint` #5f6b82, light `--accent-2` #0e7c7f), token focus ring, skip link on all 7 pages, focusable skip targets, labelled theme dialog, Enter in the search box.
+- Two review sub-agents audited screenshots and behaviour; their findings (alignment, orphan grid cell, mobile masthead, card rhythm across wrappers, contrast, focus) were fixed and re-checked.

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17233d">
-<meta name="pbd-build" content="3.2.1-b495e55">
+<meta name="pbd-build" content="3.3.0-d4e7b2b">
 <link rel="manifest" href="../../manifest.webmanifest">
 <title>Chalchitra — Sprite Animator — PixBindu Edit</title>
 <meta name="description" content="Draw pixel art, animate frames, and export GIF or sprite sheets using browser-native tools.">
 <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../../icons/icon-192.png">
-<link rel="stylesheet" href="../../assets/base.css?v=3.2.1-b495e55">
+<link rel="stylesheet" href="../../assets/base.css?v=3.3.0-d4e7b2b">
 <style>
-  .sp-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .sp-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 760px) { .sp-grid { grid-template-columns: minmax(0, 1fr) 280px; } }
 
   .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -83,13 +83,18 @@
 </head>
 <body data-tool="sprite">
 
+<a class="skip-link" href="#main">Skip to the content</a>
+
 <header class="topbar">
-  <a class="brand brand-home" href="../../"><img class="brand-mark" src="../../assets/brand-mark.png" alt="">PixBindu Edit</a>
+  <a class="brand brand-home" href="../../">
+    <img class="brand-mark" src="../../assets/brand-mark.png" alt="">
+    <span class="brand-text"><strong>PixBindu Edit</strong><small>Everyday tools, on your device.</small></span>
+  </a>
   <span class="spacer"></span>
   <span class="pill">Auto-saved in this browser</span>
 </header>
 
-<main class="wrap">
+<main id="main" class="wrap">
   <section class="hero">
     <h1>Chalchitra <span class="tagline">Sprite Animator</span></h1>
     <p>Draw pixel art one frame at a time, watch it play, and export an animated GIF or a sprite sheet. Your work is saved in this browser as you draw.</p>
@@ -148,8 +153,10 @@
         <div class="row" style="margin-top:8px">
           <button class="btn sm" type="button" id="dupFrame">Duplicate</button>
           <button class="btn sm" type="button" id="delFrame">Delete</button>
-          <button class="btn sm" type="button" id="leftFrame">←</button>
-          <button class="btn sm" type="button" id="rightFrame">→</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" type="button" id="leftFrame" title="Move frame left">← Move left</button>
+          <button class="btn sm" type="button" id="rightFrame" title="Move frame right">Move right →</button>
         </div>
         <div class="row" style="margin-top:8px">
           <button class="btn sm" type="button" id="importFrame">Import image as frame</button>
@@ -220,10 +227,10 @@
   <a href="../../about.html">About</a>
 </footer>
 
-<script src="../../assets/app.js?v=3.2.1-b495e55"></script>
-<script src="gif.js?v=3.2.1-b495e55"></script>
-<script src="project.js?v=3.2.1-b495e55"></script>
-<script src="sprite.js?v=3.2.1-b495e55"></script>
-<script src="../../assets/build-watch.js?v=3.2.1-b495e55"></script>
+<script src="../../assets/app.js?v=3.3.0-d4e7b2b"></script>
+<script src="gif.js?v=3.3.0-d4e7b2b"></script>
+<script src="project.js?v=3.3.0-d4e7b2b"></script>
+<script src="sprite.js?v=3.3.0-d4e7b2b"></script>
+<script src="../../assets/build-watch.js?v=3.3.0-d4e7b2b"></script>
 </body>
 </html>

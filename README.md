@@ -1,4 +1,4 @@
-# PixBindu Edit 3.2.1
+# PixBindu Edit 3.3.0
 
 PixBindu Edit is a free, local-first collection of browser tools. It uses original project HTML, CSS and JavaScript with browser-native APIs; there are no runtime package dependencies, remote fonts, CDNs, analytics scripts, paid APIs or external editor embeds.
 
@@ -75,6 +75,27 @@ The footer build stamp is painted from `version.json` once it loads, so it
 always names the build the edge is serving.
 
 No `npm install` is required. Tests cover Krutidev conversion (including a verified mapping corpus), sprite project validation, per-frame GIF delays, typing metrics, ledger backup and CSV import validation, and CSV formula-injection handling. The integrity checker validates JavaScript syntax, HTML IDs, local references, PWA assets and the absence of remote runtime asset references.
+
+## What changed in 3.3.0
+
+The whole interface moved to the **Veridell Indo design system**: one indigo
+palette with light/dark tokens, four accent families (Ocean, Violet, Amber,
+Forest), a glass masthead with the two-line brand and a primary nav, a big
+display title with the kicker and intro, a rounded search box with a Search
+button and suggestion chips, a section heading, subject-style tool cards with a
+pastel corner tile, and a three-column site footer.
+
+- `assets/base.css` rewritten as a token system (`--accent`, `--accent-deep`,
+  `--accent-2`, `--ink`, `--muted`, `--line`, radii 16/12/14, soft shadows).
+- `index.html` restructured; `about.html` and the five tool pages use the same
+  masthead brand, skip link and footer rhythm.
+- Theme panel: accent families set `html[data-accent]`; light/dark still set
+  `html[data-theme]` (auto follows the system).
+- Contrast fixes: `--faint` and the light `--accent-2` darkened to pass WCAG AA,
+  focus ring from the accent token, search box focus border from the token.
+- Small-screen fixes: nav stays visible, status pill hidden, stacked section
+  headings, full-width search field, two-column typing stats, sprite reorder
+  buttons on their own row.
 
 ## What changed in 3.2.0
 

@@ -1,6 +1,6 @@
 {
   "name": "pixbindu-edit",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "Free, privacy-first everyday tools with local photo editing and browser-native processing.",
   "engines": {
     "node": ">=18"

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17233d">
-<meta name="pbd-build" content="3.2.1-b495e55">
+<meta name="pbd-build" content="3.3.0-d4e7b2b">
 <link rel="manifest" href="manifest.webmanifest">
 <title>About — PixBindu Edit</title>
 <meta name="description" content="How PixBindu Edit works, how local data is handled, the five included tools, and the open-source licence.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="assets/base.css?v=3.2.1-b495e55">
+<link rel="stylesheet" href="assets/base.css?v=3.3.0-d4e7b2b">
 <link rel="canonical" href="https://pixbinduedit.pages.dev/about.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PixBindu Edit">
@@ -22,13 +22,21 @@
 </head>
 <body data-tool="home">
 
+<a class="skip-link" href="#main">Skip to the content</a>
+
 <header class="topbar">
-  <a class="brand brand-home" href="./"><img class="brand-mark" src="assets/brand-mark.png" alt="">PixBindu Edit</a>
+  <a class="brand brand-home" href="./">
+    <img class="brand-mark" src="assets/brand-mark.png" alt="">
+    <span class="brand-text"><strong>PixBindu Edit</strong><small>Everyday tools, on your device.</small></span>
+  </a>
   <span class="spacer"></span>
-  <span class="pill">About</span>
+  <nav class="primary-nav" aria-label="Main">
+    <a href="./">Tools</a>
+    <a href="about.html" aria-current="page">About</a>
+  </nav>
 </header>
 
-<main class="wrap narrow">
+<main id="main" class="wrap narrow">
   <section class="hero">
     <h1>About <span class="grad">PixBindu Edit</span></h1>
     <p>Five focused tools for photo preparation, Hindi text, personal ledgers, pixel animation and typing practice. They run in your browser and process your work on your device.</p>
@@ -95,7 +103,7 @@
     </ul>
   </section>
 
-  <section class="card">
+  <section class="card" id="privacy">
     <h2>Local privacy and saved data</h2>
     <ul class="ticks">
       <li>There are no external photo APIs, analytics scripts, advertising trackers, remote fonts, CDNs or third-party runtime libraries in the app source.</li>
@@ -119,7 +127,7 @@
     </ul>
   </section>
 
-  <section class="card">
+  <section class="card" id="accuracy">
     <h2>Accuracy notes</h2>
     <p class="small muted">Photo dimensions and file-size presets are convenience starting points, not a guarantee of current exam rules. Requirements change, so compare them with the latest official notification before submitting. Some exam forms specify only a file-size range and treat pixel dimensions as suggestions. The Krutidev chart targets Kruti Dev 010; nearby versions may differ. The Hindi keyboard chart follows the Inscript layout standard.</p>
   </section>
@@ -132,15 +140,38 @@
   <p class="note">No purchase or account is needed. Export important work regularly because browser storage is local to this device and is not a cloud backup. Clearing browser site data may also remove saved records.</p>
 </main>
 
-<footer class="foot">
-  <span>PixBindu Edit</span>
-  <span>·</span>
-  <span data-build></span>
-  <span>·</span>
-  <a href="./">All tools</a>
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <img src="assets/brand-mark.png" alt="" width="34" height="34">
+      <strong>PixBindu Edit</strong>
+      <p>Free, private everyday tools that run in your browser — no account, no upload.</p>
+    </div>
+    <div>
+      <strong>Tools</strong>
+      <a href="tools/photo/">Chhavi — Photo Studio</a>
+      <a href="tools/lekh/">Lekh — Hindi Text</a>
+      <a href="tools/udhaar/">Khata — Udhaar Ledger</a>
+      <a href="tools/sprite/">Chalchitra — Sprite Animator</a>
+      <a href="tools/typing/">Akshar — Typing Test</a>
+    </div>
+    <div>
+      <strong>Project</strong>
+      <a href="about.html">About</a>
+      <a href="about.html#privacy">Privacy &amp; local data</a>
+      <a href="about.html#accuracy">Accuracy notes</a>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <span>PixBindu Edit</span>
+    <span>·</span>
+    <span data-build></span>
+    <span>·</span>
+    <a href="./">All tools</a>
+  </div>
 </footer>
 
-<script src="assets/app.js?v=3.2.1-b495e55"></script>
-<script src="assets/build-watch.js?v=3.2.1-b495e55"></script>
+<script src="assets/app.js?v=3.3.0-d4e7b2b"></script>
+<script src="assets/build-watch.js?v=3.3.0-d4e7b2b"></script>
 </body>
 </html>

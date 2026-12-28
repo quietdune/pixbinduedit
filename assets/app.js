@@ -5,7 +5,7 @@
 
   // Shown in the footer of every page. Bump this line with every real change
   // so a stale browser copy is easy to spot.
-  var BUILD = 'v3.2.1 · 28 Dec 2026';
+  var BUILD = 'v3.3.0 · 28 Dec 2026';
 
   var PBD = {};
 
@@ -145,19 +145,28 @@
   var THEME_KEY = 'pbd.theme';
   var ACCENT_KEY = 'pbd.accent';
 
+  // Accent families follow the Veridell Indo palette: indigo is the default,
+  // and the other four switch the --accent tokens through html[data-accent].
   var ACCENTS = [
-    { id: 'default', name: 'Tool colour', a: '', b: '' },
-    { id: 'indigo', name: 'Indigo', a: '#6366f1', b: '#8b5cf6' },
-    { id: 'violet', name: 'Violet', a: '#8b5cf6', b: '#d946ef' },
-    { id: 'emerald', name: 'Emerald', a: '#10b981', b: '#14b8a6' },
-    { id: 'amber', name: 'Amber', a: '#f59e0b', b: '#f97316' },
-    { id: 'rose', name: 'Rose', a: '#f43f5e', b: '#ec4899' },
-    { id: 'ocean', name: 'Ocean', a: '#0ea5e9', b: '#6366f1' }
+    { id: 'default', name: 'Indigo', a: '#315ed8', b: '#16aaa9' },
+    { id: 'ocean', name: 'Ocean', a: '#175ba6', b: '#286db8' },
+    { id: 'violet', name: 'Violet', a: '#65409b', b: '#7652aa' },
+    { id: 'amber', name: 'Amber', a: '#94500e', b: '#a66018' },
+    { id: 'forest', name: 'Forest', a: '#1f5f52', b: '#2a7a68' }
   ];
+
+  function accentKnown(id) {
+    return ACCENTS.some(function (x) { return x.id === id; });
+  }
 
   PBD.theme = {
     mode: function () { return PBD.store.get(THEME_KEY, 'auto'); },
-    accent: function () { return PBD.store.get(ACCENT_KEY, 'default'); },
+    accent: function () {
+      var id = PBD.store.get(ACCENT_KEY, 'default');
+      // older releases stored ids this palette no longer has
+      if (id === 'indigo' || id === 'emerald' || id === 'rose') return 'default';
+      return accentKnown(id) ? id : 'default';
+    },
 
     apply: function () {
       var mode = PBD.theme.mode();
@@ -165,17 +174,10 @@
       if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
       else root.removeAttribute('data-theme');
 
-      var acc = ACCENTS.filter(function (x) { return x.id === PBD.theme.accent(); })[0] || ACCENTS[0];
-      if (document.body) {
-        if (acc.a) {
-          document.body.style.setProperty('--accent', acc.a);
-          document.body.style.setProperty('--accent-2', acc.b);
-        } else {
-          document.body.style.removeProperty('--accent');
-          document.body.style.removeProperty('--accent-2');
-        }
-      }
-      return acc.id;
+      var id = PBD.theme.accent();
+      if (id !== 'default') root.setAttribute('data-accent', id);
+      else root.removeAttribute('data-accent');
+      return id;
     },
 
     setMode: function (m) { PBD.store.set(THEME_KEY, m); PBD.theme.apply(); PBD.theme.sync(); },
@@ -194,8 +196,8 @@
       });
       var note = document.getElementById('pbdAccentNote');
       if (note) note.textContent = accent === 'default'
-        ? '“Tool colour” gives each tool its own colour.'
-        : 'One colour for every tool on every page.';
+        ? 'Indigo — the default colour of PixBindu Edit.'
+        : 'One accent colour for every tool and page.';
     }
   };
 
@@ -232,20 +234,44 @@
     var grid = document.getElementById('toolGrid');
     if (!input || !grid) return;
     var cards = PBD.$$('.toolcard', grid);
-    input.addEventListener('input', function () {
+    var empty = document.getElementById('noToolResults');
+    if (!empty) {
+      empty = document.createElement('p');
+      empty.id = 'noToolResults'; empty.className = 'small muted';
+      empty.textContent = 'No matching tools. Try another search.';
+      grid.parentNode.insertBefore(empty, grid.nextSibling);
+    }
+
+    function apply() {
       var query = input.value.trim().toLocaleLowerCase();
       cards.forEach(function (card) {
         card.hidden = !!query && card.textContent.toLocaleLowerCase().indexOf(query) < 0;
       });
-      var empty = document.getElementById('noToolResults');
-      if (!empty && grid.parentNode) {
-        empty = document.createElement('p');
-        empty.id = 'noToolResults'; empty.className = 'small muted';
-        empty.textContent = 'No matching tools. Try another search.';
-        empty.hidden = true;
-        grid.parentNode.insertBefore(empty, grid.nextSibling);
-      }
-      if (empty) empty.hidden = cards.some(function (card) { return !card.hidden; });
+      empty.hidden = cards.some(function (card) { return !card.hidden; });
+    }
+    input.addEventListener('input', apply);
+
+    // The Search button (and Enter in the box) filters and goes to the tool list.
+    function goToResults() {
+      if (!input.value.trim()) { input.focus(); return; }
+      apply();
+      var heading = document.getElementById('tools');
+      if (heading) heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    var go = document.getElementById('searchGo');
+    if (go) go.addEventListener('click', goToResults);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') { event.preventDefault(); goToResults(); }
+    });
+
+    // Suggestion chips fill the box with a word.
+    var hints = document.getElementById('searchHints');
+    if (hints) hints.addEventListener('click', function (event) {
+      var chip = event.target.closest('button[data-q]');
+      if (!chip) return;
+      input.value = chip.dataset.q;
+      apply();
+      input.focus();
     });
   }
 
@@ -307,8 +333,9 @@
 
     var dlg = document.createElement('dialog');
     dlg.id = 'pbdThemeDlg';
+    dlg.setAttribute('aria-labelledby', 'pbdThemeTitle');
     dlg.innerHTML =
-      '<div class="dlg-head"><h3>Appearance</h3></div>' +
+      '<div class="dlg-head"><h3 id="pbdThemeTitle">Appearance</h3></div>' +
       '<div class="dlg-body">' +
         '<p class="field-label">Theme</p>' +
         '<div class="seg" id="pbdThemeSeg" role="group" aria-label="Theme">' +
